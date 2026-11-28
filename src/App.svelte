@@ -13,6 +13,7 @@
   import TrainingHome from './lib/components/training/TrainingHome.svelte';
   import TrainingLesson from './lib/components/training/TrainingLesson.svelte';
   import TrainingComplete from './lib/components/training/TrainingComplete.svelte';
+  import HubHomeButton from './lib/components/HubHomeButton.svelte';
 </script>
 
 <Starfield />
@@ -29,3 +30,4 @@
 <TrainingHome />
 <TrainingLesson />
 <TrainingComplete />
+<HubHomeButton />
