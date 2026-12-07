@@ -8,6 +8,21 @@
 - **Validate**: `npm run validate` (format + lint + type check)
 - **Build**: `npm run build` (static output to dist/)
 
+## Hosting
+
+- Live inside the Tater Tot Academy hub: https://shady-mac-mini.taila545c3.ts.net:8453/sky-typer/ (tailnet only;
+  `tailscale serve --bg --https=8453 --set-path=/sky-typer http://127.0.0.1:5601`). `base: './'` in `vite.config.js`
+  makes the build work under that path.
+- Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
+  are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
+- `npm run deploy` builds and runs `deploy-static sky-typer`, which copies `dist/` to `~/Sites/sky-typer/`
+  and prints the bundle name. Hard-reload after; compare that bundle name (`assets/index-<hash>.js`)
+  with `curl -s http://127.0.0.1:5601/`.
+- LaunchAgent `com.webdevmario.sky-typer` (template in `scripts/launchd/`) runs devkit's `serve-spa` on
+  127.0.0.1:5601 for `~/Sites/sky-typer`. Install or reinstall after changing the template:
+  `install-agent com.webdevmario.sky-typer`.
+- Logs: `~/Library/Logs/sky-typer/serve.log`.
+
 ## Project Structure
 
 ```
