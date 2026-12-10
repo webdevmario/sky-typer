@@ -364,6 +364,7 @@
   }
 
   .input-field {
+    min-height: 48px;
     width: 100%;
     padding: 10px 38px 10px 14px;
     font-family: 'Fredoka', sans-serif;

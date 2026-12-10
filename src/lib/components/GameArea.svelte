@@ -125,7 +125,7 @@
     box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
   }
   .typing-input::placeholder {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.85);
     letter-spacing: 2px;
   }
   .typing-input.error {

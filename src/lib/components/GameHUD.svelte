@@ -68,7 +68,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.78;
+    opacity: 0.88;
   }
   .hud-value {
     font-family: 'Fredoka', sans-serif;
@@ -125,7 +125,6 @@
     font-weight: 600;
     color: var(--gold);
     letter-spacing: 1px;
-    opacity: 0.7;
   }
 
   .hud-right {
@@ -150,7 +149,7 @@
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--glass-border);
     border-radius: 10px;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.85);
     cursor: pointer;
     backdrop-filter: blur(8px);
     transition: all 0.2s;
