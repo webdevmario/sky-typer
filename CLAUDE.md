@@ -10,9 +10,11 @@
 
 ## Hosting
 
-- Live inside the Tater Tot Academy hub: https://shady-mac-mini.taila545c3.ts.net:8453/sky-typer/ (tailnet only;
-  `tailscale serve --bg --https=8453 --set-path=/sky-typer http://127.0.0.1:5601`). `base: './'` in `vite.config.js`
-  makes the build work under that path.
+- Own tailnet port (added 2026-12-09): https://shady-mac-mini.taila545c3.ts.net:8455 (tailnet only;
+  `tailscale serve --bg --https=8455 http://127.0.0.1:5601`). Springboard tile under Kids (springboard#21).
+- Also inside the Tater Tot Academy hub: https://shady-mac-mini.taila545c3.ts.net:8453/sky-typer/
+  (`tailscale serve --bg --https=8453 --set-path=/sky-typer http://127.0.0.1:5601`). `base: './'` in `vite.config.js`
+  makes the build work at both the root and that path. Both mappings point at the same server, so one deploy updates both.
 - Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
   are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
 - `npm run deploy` builds and runs `deploy-static sky-typer`, which copies `dist/` to `~/Sites/sky-typer/`
