@@ -78,8 +78,27 @@ Each stage has 3-5 lessons with 3 exercises each.
 - Per-key mastery tracking (accuracy + speed)
 - WPM tracking with idle time exclusion (3s threshold)
 - On-screen keyboard with finger-zone color coding
-- 3 keyboard modes: Always / Auto (fades mastered keys) / Hidden
+- 2 keyboard modes: Show / Hide (`always` / `hidden`)
 - Star ratings (0-3) based on accuracy thresholds (70/85/95%)
 - Badge system for achievements
 - Daily practice streak tracking
 - Lessons unlock sequentially; stages unlock when all previous stage lessons completed
+
+## Design and usability rules
+
+- Hidden screens are `inert`, so they can't take focus or keystrokes. Keep `inert={!(visible)}` on every overlay,
+  and focus inputs with an `$effect` when their screen opens (not `autofocus`, which only fires once at page load).
+- Text is at least 14px, and faint text stays at 0.72 white or 0.78 opacity or above (4.5:1 on the sky). Small buttons
+  get a 48px tap area from `app.css` (`::before`), and `.btn` is at least 48px tall.
+- Labels and buttons use sentence case. Lesson, badge and level names are names, so they keep their capitals.
+- Key handlers ignore `e.repeat`, IME composition and Cmd/Ctrl shortcuts. Any timer that changes screens
+  (level start, lesson advance) is stored and cleared on exit.
+
+## Open work
+
+1. (2026-12-09) Ideas from the design pass, waiting on Mario: one gold accent for every primary button (today the
+   buttons mix blue, pink-red and gold; Try again is red, which the design core keeps for errors); a sound on/off
+   toggle; a reduced-motion mode (no shake or confetti); keep Start enabled and point at the name box instead of
+   disabling it.
+2. (2026-12-09) Unit tests: Vitest would slot into the Vite config. Worth covering `calcGrade`/`calcOverallGrade`, the
+   local-day streak helpers, the saved-data readers and the timer lifecycle (fake timers).
