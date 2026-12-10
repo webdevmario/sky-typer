@@ -4,7 +4,6 @@
     getHighScores,
     clearHighScores,
     updateHighScoreName,
-    escapeHtml,
   } from '../utils/helpers';
 
   let nameValue = $state('');
@@ -39,7 +38,7 @@
   }
 
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter' && nameValue.trim().length > 0) game.startGame();
+    if (e.key === 'Enter' && !e.repeat && nameValue.trim().length > 0) game.startGame();
   }
 
   let editingIndex = $state<number | null>(null);
@@ -200,12 +199,12 @@
                   />
                 {:else}
                   <div class="score-name-row">
-                    <span class="score-name">{escapeHtml(hs.n)}</span>
+                    <span class="score-name">{hs.n}</span>
                     <button class="edit-btn" onclick={() => startEdit(i)} tabindex="-1">edit</button
                     >
                   </div>
                 {/if}
-                {#if hs.t}<div class="score-meta">{escapeHtml(hs.t)}</div>{/if}
+                {#if hs.t}<div class="score-meta">{hs.t}</div>{/if}
                 <div class="score-date">{formatDate(hs.d)}</div>
               </div>
               <div class="score-val">{hs.s.toLocaleString()}</div>

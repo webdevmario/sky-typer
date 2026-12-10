@@ -1,6 +1,6 @@
 <script lang="ts">
   import { game } from '../stores/game.svelte';
-  import { getCustomWords, saveCustomWords, wordLevel, escapeHtml } from '../utils/helpers';
+  import { getCustomWords, saveCustomWords, wordLevel } from '../utils/helpers';
 
   let customWords = $state(getCustomWords());
   let wordInput = $state('');
@@ -76,9 +76,9 @@
         {:else}
           {#each customWords as cw, i (cw.w)}
             <div class="cw-item">
-              <span class="cw-word">{escapeHtml(cw.w)}</span>
+              <span class="cw-word">{cw.w}</span>
               <span class="cw-def"
-                >{escapeHtml(cw.d).substring(0, 40)}{cw.d.length > 40 ? '...' : ''}</span
+                >{cw.d.substring(0, 40)}{cw.d.length > 40 ? '...' : ''}</span
               >
               <span class="cw-lvl">Lvl {cw.l}</span>
               <button class="cw-remove" onclick={() => removeWord(i)}>✕</button>

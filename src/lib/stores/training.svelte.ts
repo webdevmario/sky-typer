@@ -20,7 +20,12 @@ function loadAllUsers(): Record<string, TrainingPersistence> {
   try {
     const raw = localStorage.getItem(TM_USERS_KEY);
     if (!raw) return {};
-    return JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+    // Drop any user whose saved data isn't an object.
+    return Object.fromEntries(
+      Object.entries(parsed).filter(([, v]) => typeof v === 'object' && v !== null),
+    ) as Record<string, TrainingPersistence>;
   } catch {
     return {};
   }
@@ -97,6 +102,12 @@ function createTrainingStore() {
   let lastPressCorrect = $state(true);
   let streakMessage = $state('');
   let streakTimeout: ReturnType<typeof setTimeout> | null = null;
+  let advanceTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  function cancelAdvance(): void {
+    if (advanceTimeout) clearTimeout(advanceTimeout);
+    advanceTimeout = null;
+  }
 
   // Completion data
   let completeData = $state<LessonCompleteData | null>(null);
@@ -171,14 +182,17 @@ function createTrainingStore() {
   }
 
   function goToTrainingHome(): void {
+    cancelAdvance();
     screen = 'home';
   }
 
   function exitTraining(): void {
+    cancelAdvance();
     screen = 'inactive';
   }
 
   function startLesson(stageIdx: number, lessonIdx: number): void {
+    cancelAdvance();
     currentStageIndex = stageIdx;
     currentLessonIndex = lessonIdx;
     exerciseIndex = 0;
@@ -213,6 +227,10 @@ function createTrainingStore() {
       return;
     }
 
+    // Ignore held-down repeats, IME composition and shortcuts (Cmd/Ctrl + key).
+    // Shift and Alt stay allowed because they produce characters.
+    if (e.repeat || e.isComposing || e.metaKey || e.ctrlKey) return;
+
     // Ignore modifier-only keys, tab, etc.
     if (e.key.length !== 1 && e.key !== ' ') return;
     e.preventDefault();
@@ -220,6 +238,7 @@ function createTrainingStore() {
     const expected = prompt[cursorPos];
     const typed = e.key;
     const now = performance.now();
+    const prevKeyTime = lastKeyTime;
 
     // Track active time (exclude idle gaps)
     if (startTime === 0) {
@@ -248,9 +267,8 @@ function createTrainingStore() {
       const keyLower = expected.toLowerCase();
       const stat = persistence.keyStats[keyLower] ?? { hits: 0, misses: 0, totalTimeMs: 0 };
       stat.hits++;
-      if (lastKeyTime > 0) {
-        const gap = now - (lastKeyTime - (now - lastKeyTime > 0 ? now - lastKeyTime : 0));
-        stat.totalTimeMs += Math.min(gap, IDLE_THRESHOLD_MS);
+      if (prevKeyTime > 0) {
+        stat.totalTimeMs += Math.min(now - prevKeyTime, IDLE_THRESHOLD_MS);
       }
       persistence.keyStats[keyLower] = stat;
 
@@ -265,7 +283,11 @@ function createTrainingStore() {
       // Check if exercise is done
       if (cursorPos >= prompt.length) {
         sndWord();
-        setTimeout(() => advanceExercise(), 600);
+        cancelAdvance();
+        advanceTimeout = setTimeout(() => {
+          advanceTimeout = null;
+          advanceExercise();
+        }, 600);
       }
     } else {
       lastPressCorrect = false;

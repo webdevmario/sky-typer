@@ -50,6 +50,7 @@ function createGameStore() {
   let levelSpeedBonus = $state(0);
   let totalSpeedBonus = $state(0);
   let totalTypos = $state(0);
+  let totalMisses = $state(0);
   let levelGrades = $state<Grade[]>([]);
   let completedWords = $state<CompletedWord[]>([]);
 
@@ -73,6 +74,7 @@ function createGameStore() {
   // ── Internals ──
   let spawnTimer: ReturnType<typeof setInterval> | null = null;
   let gameTimer: ReturnType<typeof setInterval> | null = null;
+  let levelStartTimer: ReturnType<typeof setTimeout> | null = null;
   let objectId = 0;
 
   // ── Derived ──
@@ -137,6 +139,8 @@ function createGameStore() {
   }
 
   function startGame(): void {
+    // Enter can fire again (held key, double press) while the level transition plays.
+    if (screen !== 'start') return;
     playerName = playerName.trim().toUpperCase() || 'PLAYER';
     score = 0;
     level = 0;
@@ -145,6 +149,7 @@ function createGameStore() {
     maxLives = df.ms;
     totalSpeedBonus = 0;
     totalTypos = 0;
+    totalMisses = 0;
     levelGrades = [];
     randomMeta();
     screen = 'game';
@@ -160,6 +165,7 @@ function createGameStore() {
     maxLives = df.ms;
     totalSpeedBonus = 0;
     totalTypos = 0;
+    totalMisses = 0;
     levelGrades = [];
     randomMeta();
     screen = 'game';
@@ -180,6 +186,8 @@ function createGameStore() {
 
   function clearAll(): void {
     clearIntervals();
+    if (levelStartTimer) clearTimeout(levelStartTimer);
+    levelStartTimer = null;
     fallingObjects = [];
     wordQueue = [];
     currentTarget = null;
@@ -206,7 +214,8 @@ function createGameStore() {
     wordQueue = pool.slice(0, df.wc);
 
     screen = 'levelTransition';
-    setTimeout(() => {
+    levelStartTimer = setTimeout(() => {
+      levelStartTimer = null;
       screen = 'game';
       spawn();
       spawnTimer = setInterval(spawn, df.si[lv - 1]);
@@ -268,6 +277,7 @@ function createGameStore() {
     sndMiss();
     lives++;
     levelMisses++;
+    totalMisses++;
     removeObject(obj);
     currentTarget = null;
     inputValue = '';
@@ -297,6 +307,8 @@ function createGameStore() {
       e.preventDefault();
       return;
     }
+    // Leave shortcuts (Cmd/Ctrl + key) to the browser and skip IME composition.
+    if (e.metaKey || e.ctrlKey || e.isComposing) return;
     if (['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     if (e.key.length !== 1) return;
 
@@ -454,7 +466,7 @@ function createGameStore() {
     sndGameOver();
     fallingObjects = [];
 
-    const wordsSpawned = completedWords.length + lives;
+    const wordsSpawned = completedWords.length + totalMisses;
     const avgSpd = completedWords.length > 0 ? totalSpeedBonus / completedWords.length : 0;
     const grade = calcGrade(
       completedWords.length,
