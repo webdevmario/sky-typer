@@ -235,7 +235,7 @@
     transition: opacity 0.3s;
   }
   .stage.locked {
-    opacity: 0.4;
+    opacity: 0.7;
   }
 
   .stage-header {
@@ -270,6 +270,7 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
+    min-height: 48px;
     padding: 8px 12px;
     border-radius: 10px;
     border: 1px solid transparent;
