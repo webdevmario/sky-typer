@@ -57,6 +57,7 @@ src/
 
 ## Style Rules
 
+- Design: `~/Documents/claude/projects/design-md/core.md` + `styles/arcade.md` (this app is the reference for that style).
 - Do not use em dashes anywhere. Use regular hyphens/dashes instead.
 - Fonts: Fredoka (UI), Lilita One (titles), Nunito (secondary text)
 - Target audience includes children (ages 7-10) - keep UI friendly and rewarding
