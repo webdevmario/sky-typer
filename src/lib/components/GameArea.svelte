@@ -64,6 +64,7 @@
       placeholder="type the words..."
       autocomplete="off"
       autocapitalize="off"
+      autocorrect="off"
       spellcheck="false"
       value={game.inputValue}
       onkeydown={handleKeydown}
@@ -124,7 +125,7 @@
     box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
   }
   .typing-input::placeholder {
-    color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.6);
     letter-spacing: 2px;
   }
   .typing-input.error {

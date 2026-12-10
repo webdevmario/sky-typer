@@ -2,7 +2,11 @@
   import { game } from '../stores/game.svelte';
 </script>
 
-<div class="level-transition" class:visible={game.screen === 'levelTransition'}>
+<div
+  class="level-transition"
+  class:visible={game.screen === 'levelTransition'}
+  inert={!(game.screen === 'levelTransition')}
+>
   <div class="lt-content">
     <div class="lt-level">LEVEL {game.level}</div>
     <div class="lt-name">{game.currentLevelName}</div>

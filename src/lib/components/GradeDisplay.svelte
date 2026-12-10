@@ -103,8 +103,8 @@
   }
   .grade-detail {
     font-family: 'Nunito', sans-serif;
-    font-size: 11px;
-    opacity: 0.4;
+    font-size: 14px;
+    opacity: 0.78;
     margin-top: 4px;
   }
 </style>

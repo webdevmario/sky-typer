@@ -45,6 +45,8 @@ body {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 48px;
   gap: 8px;
   padding: 11px 24px;
   font-family: 'Fredoka', sans-serif;
@@ -90,6 +92,25 @@ body {
 
 .btn-sm {
   padding: 7px 14px;
-  font-size: 12px;
+  font-size: 14px;
   border-radius: 10px;
+}
+
+/* Small controls keep their look but get a tap area of at least 48x48 (design core: touch targets). */
+.back-btn::before,
+.exit-btn::before,
+.clear-name-btn::before,
+.cw-remove::before,
+.name-chip::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 48px);
+  height: max(100%, 48px);
+  transform: translate(-50%, -50%);
+}
+.cw-remove,
+.name-chip {
+  position: relative;
 }

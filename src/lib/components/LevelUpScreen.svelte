@@ -32,7 +32,7 @@
   });
 </script>
 
-<div class="overlay" class:visible={game.screen === 'levelUp'}>
+<div class="overlay" class:visible={game.screen === 'levelUp'} inert={!(game.screen === 'levelUp')}>
   {#if game.levelUpData}
     <div class="card">
       <div class="emoji-hero">{game.levelUpData.badge}</div>
@@ -61,7 +61,7 @@
 
       <div class="actions">
         <button class="btn btn-primary" onclick={handleNext}>
-          {game.levelUpData.isLastLevel ? '🎉 See Results' : '🚀 Next Level'}
+          {game.levelUpData.isLastLevel ? '🎉 See results' : '🚀 Next level'}
         </button>
         <button class="btn btn-ghost btn-sm" onclick={() => game.restart()}>🔄 Restart</button>
         <button class="btn btn-ghost btn-sm" onclick={() => game.goHome()}>🏠 Home</button>
@@ -136,11 +136,11 @@
     color: var(--cyan);
   }
   .stat-label {
-    font-size: 9px;
+    font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.5;
+    opacity: 0.78;
   }
 
   .actions {
@@ -150,8 +150,8 @@
     flex-wrap: wrap;
   }
   .hint {
-    font-size: 10px;
-    opacity: 0.3;
+    font-size: 14px;
+    opacity: 0.78;
     margin-top: 12px;
     letter-spacing: 1px;
   }

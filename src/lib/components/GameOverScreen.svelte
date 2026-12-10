@@ -14,7 +14,11 @@
   });
 </script>
 
-<div class="overlay" class:visible={game.screen === 'gameOver'}>
+<div
+  class="overlay"
+  class:visible={game.screen === 'gameOver'}
+  inert={!(game.screen === 'gameOver')}
+>
   {#if game.gameOverData}
     <div class="card">
       <div class="emoji-hero">💥</div>
@@ -42,7 +46,7 @@
       </div>
 
       <div class="actions">
-        <button class="btn btn-danger" onclick={() => game.restart()}>🔄 Try Again</button>
+        <button class="btn btn-danger" onclick={() => game.restart()}>🔄 Try again</button>
         <button class="btn btn-ghost" onclick={() => game.goHome()}>🏠 Home</button>
       </div>
       <div class="hint">Press ENTER to retry</div>
@@ -123,11 +127,11 @@
     color: var(--cyan);
   }
   .stat-label {
-    font-size: 9px;
+    font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.5;
+    opacity: 0.78;
   }
 
   .actions {
@@ -137,8 +141,8 @@
     flex-wrap: wrap;
   }
   .hint {
-    font-size: 10px;
-    opacity: 0.3;
+    font-size: 14px;
+    opacity: 0.78;
     margin-top: 12px;
     letter-spacing: 1px;
   }

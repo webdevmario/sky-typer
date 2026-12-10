@@ -64,11 +64,11 @@
     gap: 8px;
   }
   .hud-label {
-    font-size: 9px;
+    font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.5;
+    opacity: 0.78;
   }
   .hud-value {
     font-family: 'Fredoka', sans-serif;
@@ -121,7 +121,7 @@
   }
   .hud-player {
     font-family: 'Fredoka', sans-serif;
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--gold);
     letter-spacing: 1px;
@@ -145,12 +145,12 @@
     z-index: 110;
     padding: 6px 14px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--glass-border);
     border-radius: 10px;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.72);
     cursor: pointer;
     backdrop-filter: blur(8px);
     transition: all 0.2s;
@@ -160,5 +160,14 @@
     background: rgba(255, 68, 68, 0.15);
     border-color: rgba(255, 68, 68, 0.4);
     color: #ff8888;
+  }
+  /* Phones: the wordmark doesn't fit between the stats, so drop it there. */
+  @media (max-width: 520px) {
+    .hud-center {
+      display: none;
+    }
+    .hud-label {
+      letter-spacing: 0.5px;
+    }
   }
 </style>

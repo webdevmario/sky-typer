@@ -22,7 +22,11 @@
   });
 </script>
 
-<div class="overlay" class:visible={training.screen === 'complete'}>
+<div
+  class="overlay"
+  class:visible={training.screen === 'complete'}
+  inert={!(training.screen === 'complete')}
+>
   {#if training.completeData}
     {@const data = training.completeData}
     <div class="card">
@@ -52,7 +56,7 @@
         </div>
         <div class="stat">
           <div class="stat-value streak-val">{data.bestStreak}</div>
-          <div class="stat-label">Best Streak</div>
+          <div class="stat-label">Best streak</div>
         </div>
       </div>
 
@@ -93,7 +97,7 @@
       </div>
 
       <div class="actions">
-        <button class="btn btn-primary" onclick={() => training.nextLesson()}> Next Lesson </button>
+        <button class="btn btn-primary" onclick={() => training.nextLesson()}> Next lesson </button>
         <button class="btn btn-ghost btn-sm" onclick={() => training.retryLesson()}>
           🔄 Retry
         </button>
@@ -192,18 +196,18 @@
     color: var(--gold);
   }
   .stat-label {
-    font-size: 9px;
+    font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.5;
+    opacity: 0.78;
   }
 
   .wpm-label {
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    opacity: 0.6;
+    opacity: 0.78;
     margin-bottom: 12px;
   }
 
@@ -214,7 +218,7 @@
     background: rgba(0, 229, 255, 0.12);
     border: 1px solid rgba(0, 229, 255, 0.3);
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--cyan);
     margin-bottom: 12px;
@@ -243,13 +247,13 @@
   }
   .badge-title {
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--gold);
   }
   .badge-desc {
-    font-size: 10px;
-    opacity: 0.5;
+    font-size: 14px;
+    opacity: 0.78;
   }
 
   @keyframes badge-pop {
@@ -272,10 +276,10 @@
     justify-content: space-between;
     padding: 3px 0;
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
   }
   .detail-label {
-    opacity: 0.5;
+    opacity: 0.78;
   }
   .detail-value {
     font-weight: 600;
@@ -289,8 +293,8 @@
   }
 
   .hint {
-    font-size: 10px;
-    opacity: 0.3;
+    font-size: 14px;
+    opacity: 0.78;
     margin-top: 12px;
     letter-spacing: 1px;
   }

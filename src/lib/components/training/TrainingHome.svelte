@@ -7,11 +7,15 @@
   }
 </script>
 
-<div class="overlay" class:visible={training.screen === 'home'}>
+<div
+  class="overlay"
+  class:visible={training.screen === 'home'}
+  inert={!(training.screen === 'home')}
+>
   <div class="card">
     <button class="back-btn" onclick={() => training.exitTraining()}>← Back</button>
     <div class="emoji-hero">🎓</div>
-    <h1 class="title">Training Mode</h1>
+    <h1 class="title">Training mode</h1>
     {#if training.currentUser}
       <div class="user-badge">👤 {training.currentUser}</div>
     {/if}
@@ -153,13 +157,13 @@
     top: 16px;
     left: 16px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     padding: 6px 14px;
     border-radius: 10px;
     border: 1px solid var(--glass-border);
     background: rgba(255, 255, 255, 0.06);
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.72);
     cursor: pointer;
     transition: all 0.2s;
   }
@@ -188,7 +192,7 @@
     background: rgba(0, 229, 255, 0.1);
     border: 1px solid rgba(0, 229, 255, 0.25);
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--cyan);
     letter-spacing: 1px;
@@ -196,8 +200,8 @@
   }
   .subtitle {
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
-    opacity: 0.6;
+    font-size: 14px;
+    opacity: 0.78;
     margin-bottom: 16px;
   }
 
@@ -208,7 +212,7 @@
     background: rgba(255, 152, 0, 0.15);
     border: 1px solid rgba(255, 152, 0, 0.3);
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--orange);
     margin-bottom: 16px;
@@ -251,8 +255,8 @@
     color: var(--gold);
   }
   .lock-icon {
-    font-size: 12px;
-    opacity: 0.5;
+    font-size: 14px;
+    opacity: 0.78;
   }
 
   .lessons {
@@ -295,23 +299,23 @@
     gap: 8px;
   }
   .lesson-title {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
   }
   .lesson-stars {
-    font-size: 11px;
+    font-size: 14px;
     color: var(--gold);
     letter-spacing: 1px;
   }
   .lesson-wpm {
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--cyan);
     opacity: 0.7;
   }
   .lesson-lock {
-    font-size: 10px;
-    opacity: 0.4;
+    font-size: 14px;
+    opacity: 0.78;
   }
 
   .divider {
@@ -339,7 +343,7 @@
     border-radius: 16px;
     background: rgba(255, 215, 0, 0.08);
     border: 1px solid rgba(255, 215, 0, 0.2);
-    font-size: 11px;
+    font-size: 14px;
   }
   .badge-emoji {
     font-size: 14px;
@@ -352,11 +356,11 @@
 
   .label {
     font-family: 'Fredoka', sans-serif;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.6;
+    opacity: 0.78;
   }
   .label.center {
     text-align: center;
@@ -376,9 +380,10 @@
     gap: 6px;
   }
   .toggle-btn {
+    min-height: 48px;
     padding: 6px 14px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--glass-border);
@@ -395,5 +400,4 @@
     background: rgba(0, 229, 255, 0.12);
     color: var(--cyan);
   }
-
 </style>

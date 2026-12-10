@@ -420,7 +420,7 @@ function createTrainingStore() {
       earned.push('first_steps');
     }
 
-    // Home Row Hero - all stage 1 lessons mastered (3 stars)
+    // Home Row Hero - every stage 1 lesson at 2+ stars
     if (!has('home_row_hero')) {
       const allMastered = STAGES[0].lessons.every(
         (l) => (persistence.lessons[l.id]?.stars ?? 0) >= 2,

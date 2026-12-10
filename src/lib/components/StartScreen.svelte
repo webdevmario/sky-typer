@@ -1,10 +1,6 @@
 <script lang="ts">
   import { game } from '../stores/game.svelte';
-  import {
-    getHighScores,
-    clearHighScores,
-    updateHighScoreName,
-  } from '../utils/helpers';
+  import { getHighScores, clearHighScores, updateHighScoreName } from '../utils/helpers';
 
   let nameValue = $state('');
   let highScores = $state(getHighScores());
@@ -29,6 +25,7 @@
   }
 
   function handleClear() {
+    if (!confirm("Clear all high scores? This can't be undone.")) return;
     clearHighScores();
     refreshScores();
   }
@@ -36,6 +33,12 @@
   function handleStart() {
     if (nameValue.trim().length > 0) game.startGame();
   }
+
+  let nameInputEl = $state<HTMLInputElement | null>(null);
+  // Focus the name box each time this screen opens (hardware keyboards can type straight away).
+  $effect(() => {
+    if (game.screen === 'start' && nameInputEl) nameInputEl.focus();
+  });
 
   function handleKeydown(e: KeyboardEvent) {
     if (e.key === 'Enter' && !e.repeat && nameValue.trim().length > 0) game.startGame();
@@ -72,7 +75,7 @@
   let canStart = $derived(nameValue.trim().length > 0);
 </script>
 
-<div class="overlay" class:visible={game.screen === 'start'}>
+<div class="overlay" class:visible={game.screen === 'start'} inert={!(game.screen === 'start')}>
   <div class="card">
     <button class="back-btn" onclick={() => game.goToLanding()}>← Back</button>
     <div class="emoji-hero">🌠</div>
@@ -83,7 +86,7 @@
 
     <div class="form">
       <div class="field">
-        <div class="label">Your Name</div>
+        <div class="label">Your name</div>
         <div class="input-wrap">
           <input
             class="input-field"
@@ -93,7 +96,7 @@
             value={nameValue}
             oninput={handleNameInput}
             onkeydown={handleKeydown}
-            autofocus
+            bind:this={nameInputEl}
           />
           {#if nameValue.length > 0}
             <button
@@ -112,7 +115,7 @@
 
       {#if recentPlayers.length > 0}
         <div class="quick-pick">
-          <div class="label center" style="margin-bottom: 4px; font-size: 10px;">
+          <div class="label center" style="margin-bottom: 4px; font-size: 14px;">
             Previous Players
           </div>
           <div class="quick-names">
@@ -154,7 +157,7 @@
       </div>
 
       <div class="field">
-        <div class="label">Time Per Level</div>
+        <div class="label">Time per level</div>
         <div class="time-row">
           <button class="time-btn" onclick={() => game.setTimePerLevel(game.timePerLevel - 5)}
             >−</button
@@ -177,7 +180,7 @@
     <div class="divider"></div>
 
     <div class="scores-section">
-      <div class="label center">🏆 High Scores</div>
+      <div class="label center">🏆 High scores</div>
       {#if highScores.length === 0}
         <div class="no-scores">No scores yet - be the first!</div>
       {:else}
@@ -214,9 +217,9 @@
       {/if}
       <div class="secondary-actions">
         <button class="btn btn-ghost btn-sm" onclick={() => game.openCustomWords()}
-          >📝 Custom Words</button
+          >📝 Custom words</button
         >
-        <button class="btn btn-ghost btn-sm" onclick={handleClear}>🗑️ Clear Scores</button>
+        <button class="btn btn-ghost btn-sm" onclick={handleClear}>🗑️ Clear scores</button>
       </div>
     </div>
   </div>
@@ -272,13 +275,13 @@
     top: 16px;
     left: 16px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     padding: 6px 14px;
     border-radius: 10px;
     border: 1px solid var(--glass-border);
     background: rgba(255, 255, 255, 0.06);
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.72);
     cursor: pointer;
     transition: all 0.2s;
   }
@@ -319,11 +322,11 @@
   .label {
     display: block;
     font-family: 'Fredoka', sans-serif;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.6;
+    opacity: 0.78;
     margin-bottom: 6px;
   }
   .label.center {
@@ -343,9 +346,9 @@
     border-radius: 50%;
     border: none;
     background: rgba(255, 255, 255, 0.12);
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.72);
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
@@ -383,7 +386,7 @@
   .input-field::placeholder {
     text-transform: none;
     letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.6);
     font-size: 14px;
   }
 
@@ -392,11 +395,12 @@
     gap: 8px;
   }
   .toggle-btn {
+    min-height: 48px;
     flex: 1;
     padding: 9px 6px;
     text-align: center;
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.04);
     border: 2px solid var(--glass-border);
@@ -422,8 +426,8 @@
     gap: 14px;
   }
   .time-btn {
-    width: 36px;
-    height: 36px;
+    width: 48px;
+    height: 48px;
     border-radius: 10px;
     border: 2px solid var(--glass-border);
     background: var(--glass);
@@ -454,8 +458,8 @@
     margin-top: 20px;
   }
   .hint {
-    font-size: 10px;
-    opacity: 0.6;
+    font-size: 14px;
+    opacity: 0.78;
     margin-top: 10px;
     letter-spacing: 1px;
     color: var(--orange);
@@ -463,7 +467,7 @@
   }
   .hint.ready {
     color: var(--txt);
-    opacity: 0.3;
+    opacity: 0.78;
   }
 
   .divider {
@@ -477,8 +481,8 @@
     max-width: 380px;
   }
   .no-scores {
-    font-size: 12px;
-    opacity: 0.4;
+    font-size: 14px;
+    opacity: 0.78;
     padding: 12px;
     text-align: center;
   }
@@ -510,7 +514,7 @@
   }
   .score-name {
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -523,13 +527,13 @@
   }
   .edit-btn {
     font-family: 'Fredoka', sans-serif;
-    font-size: 9px;
+    font-size: 14px;
     font-weight: 600;
     padding: 1px 6px;
     border-radius: 6px;
     border: 1px solid transparent;
     background: transparent;
-    color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.72);
     cursor: pointer;
     transition: all 0.2s;
     opacity: 0;
@@ -544,7 +548,7 @@
   }
   .edit-name-input {
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     padding: 2px 6px;
     background: rgba(255, 255, 255, 0.1);
@@ -559,16 +563,16 @@
   }
   .score-meta {
     font-family: 'Nunito', sans-serif;
-    font-size: 10px;
-    opacity: 0.45;
+    font-size: 14px;
+    opacity: 0.78;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .score-date {
     font-family: 'Nunito', sans-serif;
-    font-size: 9px;
-    opacity: 0.3;
+    font-size: 14px;
+    opacity: 0.78;
   }
   .score-val {
     font-family: 'Fredoka', sans-serif;
@@ -595,13 +599,13 @@
   .name-chip {
     padding: 4px 12px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.5px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--glass-border);
     border-radius: 20px;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.72);
     cursor: pointer;
     transition: all 0.2s;
   }
@@ -613,5 +617,28 @@
     border-color: var(--cyan);
     background: rgba(0, 229, 255, 0.1);
     color: var(--cyan);
+  }
+  /* Short screens (iPad in landscape): drop the hero emoji and tighten the gaps so the
+     whole card fits without scrolling. */
+  @media (max-height: 820px) {
+    .card {
+      padding-top: 24px;
+      padding-bottom: 24px;
+    }
+    .emoji-hero {
+      display: none;
+    }
+    .subtitle {
+      margin-bottom: 14px;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .start-actions {
+      margin-top: 14px;
+    }
+    .divider {
+      margin: 14px auto 10px;
+    }
   }
 </style>
