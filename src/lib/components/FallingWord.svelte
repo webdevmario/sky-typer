@@ -116,7 +116,7 @@
       border-radius: 12px;
     }
     .word-label {
-      font-size: 13px;
+      font-size: 14px;
     }
   }
 </style>

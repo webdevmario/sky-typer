@@ -152,9 +152,9 @@
     width: 220px;
   }
   .space-key .key-label {
-    font-size: 11px;
+    font-size: 14px;
     letter-spacing: 2px;
-    opacity: 0.4;
+    opacity: 0.78;
   }
 
   @keyframes pulse-key {
@@ -172,7 +172,7 @@
       height: 36px;
     }
     .key-label {
-      font-size: 13px;
+      font-size: 14px;
     }
     .space-key {
       width: 160px;

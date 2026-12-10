@@ -1,6 +1,6 @@
 <script lang="ts">
   import { game } from '../stores/game.svelte';
-  import { getCustomWords, saveCustomWords, wordLevel, escapeHtml } from '../utils/helpers';
+  import { getCustomWords, saveCustomWords, wordLevel } from '../utils/helpers';
 
   let customWords = $state(getCustomWords());
   let wordInput = $state('');
@@ -49,10 +49,14 @@
   }
 </script>
 
-<div class="overlay" class:visible={game.screen === 'customWords'}>
+<div
+  class="overlay"
+  class:visible={game.screen === 'customWords'}
+  inert={!(game.screen === 'customWords')}
+>
   <div class="card">
     <div class="emoji-hero">📝</div>
-    <h2 class="title">Custom Words</h2>
+    <h2 class="title">Custom words</h2>
     <p class="message">Add your own words! They'll be mixed into the matching level.</p>
 
     <div class="cw-form">
@@ -66,20 +70,18 @@
       {/if}
 
       <div class="actions" style="margin-bottom: 12px;">
-        <button class="btn btn-primary btn-sm" onclick={addWord}>➕ Add Word</button>
+        <button class="btn btn-primary btn-sm" onclick={addWord}>➕ Add word</button>
       </div>
 
-      <div class="section-label">Your Words</div>
+      <div class="section-label">Your words</div>
       <div class="cw-list">
         {#if customWords.length === 0}
           <div class="empty">No custom words yet.</div>
         {:else}
           {#each customWords as cw, i (cw.w)}
             <div class="cw-item">
-              <span class="cw-word">{escapeHtml(cw.w)}</span>
-              <span class="cw-def"
-                >{escapeHtml(cw.d).substring(0, 40)}{cw.d.length > 40 ? '...' : ''}</span
-              >
+              <span class="cw-word">{cw.w}</span>
+              <span class="cw-def">{cw.d.substring(0, 40)}{cw.d.length > 40 ? '...' : ''}</span>
               <span class="cw-lvl">Lvl {cw.l}</span>
               <button class="cw-remove" onclick={() => removeWord(i)}>✕</button>
             </div>
@@ -170,12 +172,12 @@
     background: rgba(255, 255, 255, 0.1);
   }
   .cw-input::placeholder {
-    color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.6);
     font-weight: 400;
   }
 
   .cw-result {
-    font-size: 12px;
+    font-size: 14px;
     padding: 6px 10px;
     border-radius: 8px;
     margin-bottom: 8px;
@@ -194,11 +196,11 @@
   .section-label {
     display: block;
     font-family: 'Fredoka', sans-serif;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.6;
+    opacity: 0.78;
     margin-bottom: 6px;
   }
   .cw-list {
@@ -216,8 +218,8 @@
   }
 
   .empty {
-    font-size: 12px;
-    opacity: 0.4;
+    font-size: 14px;
+    opacity: 0.78;
     padding: 12px;
     text-align: center;
   }
@@ -232,7 +234,7 @@
     border-radius: 8px;
     margin-bottom: 4px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
   }
   .cw-word {
     color: var(--green);
@@ -240,19 +242,19 @@
     min-width: 80px;
   }
   .cw-def {
-    opacity: 0.5;
+    opacity: 0.78;
     flex: 1;
-    font-size: 11px;
+    font-size: 14px;
   }
   .cw-lvl {
-    font-size: 11px;
+    font-size: 14px;
     color: var(--cyan);
     opacity: 0.7;
     flex-shrink: 0;
   }
   .cw-remove {
     cursor: pointer;
-    color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.72);
     font-size: 16px;
     margin-left: auto;
     padding: 0 4px;

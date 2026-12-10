@@ -5,15 +5,25 @@
   import TrainingKeyboard from './TrainingKeyboard.svelte';
 
   let wpmLabel = $derived(getWpmLabel(training.wpm));
+  // Lessons check capital letters exactly, so warn when Caps Lock would turn every key red.
+  let capsLockOn = $state(false);
 
   onMount(() => {
     function onKey(e: KeyboardEvent) {
+      capsLockOn = e.getModifierState?.('CapsLock') ?? false;
       if (training.screen === 'lesson') {
         training.handleKey(e);
       }
     }
+    function onKeyUp(e: KeyboardEvent) {
+      capsLockOn = e.getModifierState?.('CapsLock') ?? false;
+    }
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('keyup', onKeyUp);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keyup', onKeyUp);
+    };
   });
 </script>
 
@@ -65,6 +75,10 @@
       {wpmLabel.emoji}
       {wpmLabel.label}
     </div>
+
+    {#if capsLockOn}
+      <div class="caps-warning" role="status">⇪ Caps Lock is on. Press it to turn it off.</div>
+    {/if}
 
     <div class="prompt-container">
       <div class="prompt-text">
@@ -119,11 +133,11 @@
     gap: 8px;
   }
   .hud-label {
-    font-size: 9px;
+    font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.5;
+    opacity: 0.78;
   }
   .hud-value {
     font-family: 'Fredoka', sans-serif;
@@ -157,8 +171,8 @@
   }
   .hud-sub {
     font-family: 'Fredoka', sans-serif;
-    font-size: 10px;
-    opacity: 0.5;
+    font-size: 14px;
+    opacity: 0.78;
   }
 
   .hud-right {
@@ -178,12 +192,12 @@
     z-index: 110;
     padding: 6px 14px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--glass-border);
     border-radius: 10px;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.72);
     cursor: pointer;
     backdrop-filter: blur(8px);
     transition: all 0.2s;
@@ -237,9 +251,9 @@
 
   .wpm-badge {
     font-family: 'Fredoka', sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
-    opacity: 0.4;
+    opacity: 0.78;
     margin-bottom: 24px;
     letter-spacing: 1px;
   }
@@ -265,7 +279,7 @@
 
   .prompt-char {
     transition: color 0.1s;
-    color: rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.72);
   }
   .prompt-char.correct {
     color: var(--green);
@@ -321,5 +335,15 @@
     .lesson-area {
       bottom: 200px;
     }
+  }
+  .caps-warning {
+    margin-bottom: 12px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 171, 64, 0.5);
+    background: rgba(255, 171, 64, 0.12);
+    color: var(--orange);
+    font-size: 16px;
+    font-weight: 600;
   }
 </style>

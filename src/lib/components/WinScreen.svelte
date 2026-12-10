@@ -13,7 +13,7 @@
   });
 </script>
 
-<div class="overlay" class:visible={game.screen === 'win'}>
+<div class="overlay" class:visible={game.screen === 'win'} inert={!(game.screen === 'win')}>
   {#if game.winData}
     <div class="card wide">
       <div class="emoji-hero">🎉</div>
@@ -54,7 +54,7 @@
       </div>
 
       <div class="actions">
-        <button class="btn btn-primary" onclick={() => game.restart()}>🔄 Play Again</button>
+        <button class="btn btn-primary" onclick={() => game.restart()}>🔄 Play again</button>
         <button class="btn btn-ghost" onclick={() => game.goHome()}>🏠 Home</button>
       </div>
       <div class="hint">Press ENTER to play again</div>
@@ -173,13 +173,13 @@
     margin-bottom: 1px;
   }
   .we-def {
-    font-size: 11px;
-    opacity: 0.55;
+    font-size: 14px;
+    opacity: 0.78;
     line-height: 1.4;
   }
   .we-pts {
     font-family: 'Fredoka', sans-serif;
-    font-size: 11px;
+    font-size: 14px;
     color: var(--gold);
     opacity: 0.7;
     flex-shrink: 0;
@@ -206,11 +206,11 @@
     color: var(--cyan);
   }
   .stat-label {
-    font-size: 9px;
+    font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.5;
+    opacity: 0.78;
   }
 
   .actions {
@@ -220,8 +220,8 @@
     flex-wrap: wrap;
   }
   .hint {
-    font-size: 10px;
-    opacity: 0.3;
+    font-size: 14px;
+    opacity: 0.78;
     margin-top: 12px;
     letter-spacing: 1px;
   }

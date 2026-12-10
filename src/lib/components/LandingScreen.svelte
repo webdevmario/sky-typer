@@ -3,7 +3,11 @@
   import { training } from '../stores/training.svelte';
 </script>
 
-<div class="overlay" class:visible={game.screen === 'landing' && training.screen === 'inactive'}>
+<div
+  class="overlay"
+  class:visible={game.screen === 'landing' && training.screen === 'inactive'}
+  inert={!(game.screen === 'landing' && training.screen === 'inactive')}
+>
   <div class="card">
     <div class="emoji-hero">🌠</div>
     <h1 class="title">SKY TYPER</h1>
@@ -76,7 +80,7 @@
   .subtitle {
     font-family: 'Fredoka', sans-serif;
     font-size: 14px;
-    opacity: 0.6;
+    opacity: 0.78;
     margin-bottom: 28px;
   }
 
@@ -133,8 +137,8 @@
   }
   .choice-desc {
     font-family: 'Fredoka', sans-serif;
-    font-size: 11px;
-    opacity: 0.5;
+    font-size: 14px;
+    opacity: 0.78;
     display: block;
     margin-top: 2px;
   }

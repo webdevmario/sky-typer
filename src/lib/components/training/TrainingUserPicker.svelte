@@ -12,17 +12,26 @@
     }
   }
 
+  let nameInputEl = $state<HTMLInputElement | null>(null);
+  $effect(() => {
+    if (training.screen === 'userPicker' && nameInputEl) nameInputEl.focus();
+  });
+
   function handleKeydown(e: KeyboardEvent) {
     if (e.key === 'Enter') handleCreate();
     if (e.key === 'Escape') training.exitTraining();
   }
 </script>
 
-<div class="overlay" class:visible={training.screen === 'userPicker'}>
+<div
+  class="overlay"
+  class:visible={training.screen === 'userPicker'}
+  inert={!(training.screen === 'userPicker')}
+>
   <div class="card">
     <button class="back-btn" onclick={() => training.exitTraining()}>← Back</button>
     <div class="emoji-hero">🎓</div>
-    <h1 class="title">Training Mode</h1>
+    <h1 class="title">Training mode</h1>
     <p class="subtitle">Who's training today?</p>
 
     {#if userNames.length > 0}
@@ -50,14 +59,14 @@
         value={nameValue}
         oninput={(e) => (nameValue = (e.target as HTMLInputElement).value)}
         onkeydown={handleKeydown}
-        autofocus
+        bind:this={nameInputEl}
       />
       <button
         class="btn btn-primary"
         disabled={nameValue.trim().length === 0}
         onclick={handleCreate}
       >
-        Start Training
+        Start training
       </button>
     </div>
     <div class="hint">
@@ -109,13 +118,13 @@
     top: 16px;
     left: 16px;
     font-family: 'Fredoka', sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     padding: 6px 14px;
     border-radius: 10px;
     border: 1px solid var(--glass-border);
     background: rgba(255, 255, 255, 0.06);
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.72);
     cursor: pointer;
     transition: all 0.2s;
   }
@@ -140,17 +149,17 @@
   .subtitle {
     font-family: 'Fredoka', sans-serif;
     font-size: 15px;
-    opacity: 0.6;
+    opacity: 0.78;
     margin-bottom: 20px;
   }
 
   .section-label {
     font-family: 'Fredoka', sans-serif;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    opacity: 0.5;
+    opacity: 0.78;
     margin-bottom: 10px;
   }
 
@@ -194,8 +203,8 @@
 
   .divider-text {
     font-family: 'Fredoka', sans-serif;
-    font-size: 11px;
-    opacity: 0.4;
+    font-size: 14px;
+    opacity: 0.78;
     margin: 12px 0;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -232,13 +241,13 @@
   .input-field::placeholder {
     text-transform: none;
     letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.6);
     font-size: 14px;
   }
 
   .hint {
-    font-size: 10px;
-    opacity: 0.3;
+    font-size: 14px;
+    opacity: 0.78;
     margin-top: 12px;
     letter-spacing: 1px;
     color: var(--orange);

@@ -15,12 +15,6 @@ export function pickRandom<T>(arr: T[]): T {
 }
 
 /** Escape HTML for safe rendering. */
-export function escapeHtml(str: string): string {
-  const el = document.createElement('div');
-  el.textContent = str;
-  return el.innerHTML;
-}
-
 // ── Scoring ──────────────────────────────────────────
 
 export function calcPoints(word: string, level: number): number {
@@ -187,12 +181,47 @@ export function sndLevelUp(): void {
 const HS_KEY = 'skytyper_hs';
 const CW_KEY = 'skytyper_cw';
 
-export function getHighScores(): HighScore[] {
+// Saved data can be missing, corrupt or from an older version: keep only well-formed entries.
+function readList(key: string): unknown[] {
   try {
-    return JSON.parse(localStorage.getItem(HS_KEY) || '[]') as HighScore[];
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
+}
+
+function isHighScore(x: unknown): x is HighScore {
+  const h = x as HighScore;
+  return (
+    typeof h === 'object' &&
+    h !== null &&
+    typeof h.n === 'string' &&
+    typeof h.s === 'number' &&
+    Number.isFinite(h.s) &&
+    typeof h.t === 'string' &&
+    typeof h.d === 'number'
+  );
+}
+
+function isCustomWord(x: unknown): x is CustomWord {
+  const c = x as CustomWord;
+  return (
+    typeof c === 'object' &&
+    c !== null &&
+    typeof c.w === 'string' &&
+    c.w.length > 0 &&
+    typeof c.d === 'string' &&
+    typeof c.l === 'number'
+  );
+}
+
+export function getHighScores(): HighScore[] {
+  const seen = new Set<number>();
+  // Entries are keyed by date in the list, so drop any duplicate dates.
+  return readList(HS_KEY)
+    .filter(isHighScore)
+    .filter((h) => !seen.has(h.d) && seen.add(h.d));
 }
 
 export function saveHighScore(name: string, score: number, tag: string): void {
@@ -215,11 +244,7 @@ export function updateHighScoreName(index: number, newName: string): void {
 }
 
 export function getCustomWords(): CustomWord[] {
-  try {
-    return JSON.parse(localStorage.getItem(CW_KEY) || '[]') as CustomWord[];
-  } catch {
-    return [];
-  }
+  return readList(CW_KEY).filter(isCustomWord);
 }
 
 export function saveCustomWords(list: CustomWord[]): void {
@@ -228,14 +253,22 @@ export function saveCustomWords(list: CustomWord[]): void {
 
 // ── Date helpers ────────────────────────────────────
 
+// Local calendar day as YYYY-MM-DD. (toISOString would give the UTC day, which breaks
+// practice streaks in the evening for anyone west of UTC.)
+function localDayStr(d: Date): string {
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
 export function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDayStr(new Date());
 }
 
 export function yesterdayStr(): string {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  return d.toISOString().slice(0, 10);
+  return localDayStr(d);
 }
 
 export function wordLevel(w: string): number {
