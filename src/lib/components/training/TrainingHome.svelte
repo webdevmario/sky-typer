@@ -1,17 +1,13 @@
 <script lang="ts">
-  import { training } from '../../stores/training.svelte';
-  import { BADGES } from '../../data/training-config';
+  import { training } from "../../stores/training.svelte";
+  import { BADGES } from "../../data/training-config";
 
   function starStr(count: number): string {
-    return '★'.repeat(count) + '☆'.repeat(3 - count);
+    return "★".repeat(count) + "☆".repeat(3 - count);
   }
 </script>
 
-<div
-  class="overlay"
-  class:visible={training.screen === 'home'}
-  inert={!(training.screen === 'home')}
->
+<div class="overlay" class:visible={training.screen === "home"} inert={!(training.screen === "home")}>
   <div class="card">
     <button class="back-btn" onclick={() => training.exitTraining()}>← Back</button>
     <div class="emoji-hero">🎓</div>
@@ -94,13 +90,13 @@
       <div class="toggle-row">
         <button
           class="toggle-btn"
-          class:selected={training.keyboardMode === 'always'}
-          onclick={() => training.setKeyboardMode('always')}>Show</button
+          class:selected={training.keyboardMode === "always"}
+          onclick={() => training.setKeyboardMode("always")}>Show</button
         >
         <button
           class="toggle-btn"
-          class:selected={training.keyboardMode === 'hidden'}
-          onclick={() => training.setKeyboardMode('hidden')}>Hide</button
+          class:selected={training.keyboardMode === "hidden"}
+          onclick={() => training.setKeyboardMode("hidden")}>Hide</button
         >
       </div>
     </div>
@@ -156,7 +152,7 @@
     position: absolute;
     top: 16px;
     left: 16px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     padding: 6px 14px;
@@ -177,7 +173,7 @@
     margin-bottom: 8px;
   }
   .title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 30px;
     margin-bottom: 4px;
     background: linear-gradient(135deg, var(--cyan), var(--green));
@@ -191,7 +187,7 @@
     border-radius: 16px;
     background: rgba(0, 229, 255, 0.1);
     border: 1px solid rgba(0, 229, 255, 0.25);
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: var(--cyan);
@@ -199,7 +195,7 @@
     margin-bottom: 6px;
   }
   .subtitle {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     opacity: 0.78;
     margin-bottom: 16px;
@@ -211,7 +207,7 @@
     border-radius: 20px;
     background: rgba(255, 152, 0, 0.15);
     border: 1px solid rgba(255, 152, 0, 0.3);
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: var(--orange);
@@ -243,7 +239,7 @@
     align-items: center;
     gap: 8px;
     margin-bottom: 8px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 700;
   }
@@ -278,7 +274,7 @@
     color: var(--txt);
     cursor: pointer;
     transition: all 0.2s;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     text-align: left;
   }
   .lesson-btn:hover:not(:disabled) {
@@ -350,13 +346,13 @@
     font-size: 14px;
   }
   .badge-title {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-weight: 600;
     color: var(--gold);
   }
 
   .label {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
@@ -383,7 +379,7 @@
   .toggle-btn {
     min-height: 48px;
     padding: 6px 14px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.04);

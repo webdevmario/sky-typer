@@ -1,69 +1,49 @@
-import { STAGES } from '../data/training-lessons';
-import { STAR_THRESHOLDS, IDLE_THRESHOLD_MS } from '../data/training-config';
-import { sndType, sndErr, sndWord, sndLevelUp, todayStr, yesterdayStr } from '../utils/helpers';
-import type { TrainingPersistence, LessonProgress, LessonCompleteData } from '../types';
+import { STAGES } from "../data/training-lessons";
+import { STAR_THRESHOLDS, IDLE_THRESHOLD_MS } from "../data/training-config";
+import { at, sndType, sndErr, sndWord, sndLevelUp, todayStr, yesterdayStr } from "../utils/helpers";
+import { readJson, removeSaved, writeJson } from "../utils/storage.svelte";
+import type { TrainingPersistence, LessonProgress, LessonCompleteData } from "../types";
 
-const TM_OLD_KEY = 'skytyper_training';
-const TM_USERS_KEY = 'skytyper_training_users';
+const TM_OLD_KEY = "skytyper_training";
+const TM_USERS_KEY = "skytyper_training_users";
 
 function defaultPersistence(): TrainingPersistence {
   return {
     keyStats: {},
     lessons: {},
     badges: [],
-    streak: { current: 0, lastPracticeDate: '', longestStreak: 0 },
-    settings: { keyboardMode: 'always' },
+    streak: { current: 0, lastPracticeDate: "", longestStreak: 0 },
+    settings: { keyboardMode: "always" },
   };
 }
 
+function isRecord(x: unknown): x is Record<string, unknown> {
+  return typeof x === "object" && x !== null && !Array.isArray(x);
+}
+
 function loadAllUsers(): Record<string, TrainingPersistence> {
-  try {
-    const raw = localStorage.getItem(TM_USERS_KEY);
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
-    // Drop any user whose saved data isn't an object.
-    return Object.fromEntries(
-      Object.entries(parsed).filter(([, v]) => typeof v === 'object' && v !== null),
-    ) as Record<string, TrainingPersistence>;
-  } catch {
-    return {};
-  }
+  const saved = readJson(TM_USERS_KEY);
+  if (!isRecord(saved)) return {};
+  // Drop any user whose saved data isn't an object, and fill in what an older version didn't save.
+  return Object.fromEntries(
+    Object.entries(saved)
+      .filter(([, user]) => isRecord(user))
+      .map(([name, user]) => [name, { ...defaultPersistence(), ...(user as Partial<TrainingPersistence>) }]),
+  );
 }
 
-function saveAllUsers(users: Record<string, TrainingPersistence>): void {
-  localStorage.setItem(TM_USERS_KEY, JSON.stringify(users));
-}
-
-function loadUserData(name: string): TrainingPersistence {
-  if (!name) return defaultPersistence();
-  const users = loadAllUsers();
-  return users[name] ? { ...defaultPersistence(), ...users[name] } : defaultPersistence();
-}
-
-function saveUserData(name: string, data: TrainingPersistence): void {
-  if (!name) return;
-  const users = loadAllUsers();
-  users[name] = data;
-  saveAllUsers(users);
+function saveUserData(name: string, data: TrainingPersistence): boolean {
+  if (!name) return false;
+  return writeJson(TM_USERS_KEY, { ...loadAllUsers(), [name]: data });
 }
 
 // Migrate old single-user data to per-user schema
 function migrateOldData(): void {
-  const old = localStorage.getItem(TM_OLD_KEY);
-  if (old) {
-    try {
-      const parsed = JSON.parse(old);
-      const users = loadAllUsers();
-      if (!users['PLAYER']) {
-        users['PLAYER'] = { ...defaultPersistence(), ...parsed };
-        saveAllUsers(users);
-      }
-    } catch {
-      // ignore bad data
-    }
-    localStorage.removeItem(TM_OLD_KEY);
-  }
+  const old = readJson(TM_OLD_KEY);
+  if (!isRecord(old)) return;
+  const done = loadAllUsers()["PLAYER"] || saveUserData("PLAYER", { ...defaultPersistence(), ...old });
+  // The old copy goes only once the new one is safely saved.
+  if (done) removeSaved(TM_OLD_KEY);
 }
 
 // Run migration on load
@@ -71,11 +51,11 @@ migrateOldData();
 
 function createTrainingStore() {
   // Per-user state
-  let currentUser = $state('');
+  let currentUser = $state("");
   let persistence = $state<TrainingPersistence>(defaultPersistence());
 
   // Screen state
-  let screen = $state<'userPicker' | 'home' | 'lesson' | 'complete' | 'inactive'>('inactive');
+  let screen = $state<"userPicker" | "home" | "lesson" | "complete" | "inactive">("inactive");
 
   // Current lesson context
   let currentStageIndex = $state(0);
@@ -83,13 +63,13 @@ function createTrainingStore() {
   let exerciseIndex = $state(0);
 
   // Exercise state
-  let prompt = $state('');
+  let prompt = $state("");
   let cursorPos = $state(0);
   let correctCount = $state(0);
   let errorCount = $state(0);
   let currentStreak = $state(0);
   let bestStreak = $state(0);
-  let charResults = $state<('correct' | 'error' | 'pending')[]>([]);
+  let charResults = $state<("correct" | "error" | "pending")[]>([]);
 
   // Timing
   let startTime = $state(0);
@@ -98,9 +78,9 @@ function createTrainingStore() {
   let wpm = $state(0);
 
   // Visual feedback
-  let lastPressedKey = $state('');
+  let lastPressedKey = $state("");
   let lastPressCorrect = $state(true);
-  let streakMessage = $state('');
+  let streakMessage = $state("");
   let streakTimeout: ReturnType<typeof setTimeout> | null = null;
   let advanceTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -113,15 +93,13 @@ function createTrainingStore() {
   let completeData = $state<LessonCompleteData | null>(null);
 
   // Derived
-  const currentStage = $derived(STAGES[currentStageIndex]);
-  const currentLesson = $derived(currentStage?.lessons[currentLessonIndex]);
+  const currentStage = $derived(at(STAGES, currentStageIndex));
+  const currentLesson = $derived(at(currentStage.lessons, currentLessonIndex));
   const accuracy = $derived(
-    correctCount + errorCount > 0
-      ? Math.round((correctCount / (correctCount + errorCount)) * 100)
-      : 100,
+    correctCount + errorCount > 0 ? Math.round((correctCount / (correctCount + errorCount)) * 100) : 100,
   );
-  const nextKey = $derived(cursorPos < prompt.length ? prompt[cursorPos] : '');
-  const exerciseCount = $derived(currentLesson?.exercises.length ?? 0);
+  const nextKey = $derived(prompt.charAt(cursorPos));
+  const exerciseCount = $derived(currentLesson.exercises.length);
   const isExerciseDone = $derived(cursorPos >= prompt.length && prompt.length > 0);
 
   const keyboardMode = $derived(persistence.settings.keyboardMode);
@@ -132,12 +110,12 @@ function createTrainingStore() {
 
     // Previous lesson in same stage must be completed
     if (lessonIdx > 0) {
-      const prevId = STAGES[stageIdx].lessons[lessonIdx - 1].id;
+      const prevId = at(at(STAGES, stageIdx).lessons, lessonIdx - 1).id;
       return persistence.lessons[prevId]?.completed ?? false;
     }
 
     // First lesson of stage: all lessons in previous stage must be completed
-    const prevStage = STAGES[stageIdx - 1];
+    const prevStage = at(STAGES, stageIdx - 1);
     return prevStage.lessons.every((l) => persistence.lessons[l.id]?.completed ?? false);
   }
 
@@ -157,7 +135,7 @@ function createTrainingStore() {
   // Actions
 
   function goToUserPicker(): void {
-    screen = 'userPicker';
+    screen = "userPicker";
   }
 
   function getUserNames(): string[] {
@@ -166,29 +144,25 @@ function createTrainingStore() {
 
   function selectUser(name: string): void {
     currentUser = name;
-    persistence = loadUserData(name);
-    screen = 'home';
+    persistence = loadAllUsers()[name] ?? defaultPersistence();
+    screen = "home";
   }
 
   function createUser(name: string): void {
     const normalized = name.trim().toUpperCase();
     if (!normalized) return;
-    const users = loadAllUsers();
-    if (!users[normalized]) {
-      users[normalized] = defaultPersistence();
-      saveAllUsers(users);
-    }
+    if (!loadAllUsers()[normalized]) saveUserData(normalized, defaultPersistence());
     selectUser(normalized);
   }
 
   function goToTrainingHome(): void {
     cancelAdvance();
-    screen = 'home';
+    screen = "home";
   }
 
   function exitTraining(): void {
     cancelAdvance();
-    screen = 'inactive';
+    screen = "inactive";
   }
 
   function startLesson(stageIdx: number, lessonIdx: number): void {
@@ -205,23 +179,21 @@ function createTrainingStore() {
     startTime = 0;
     lastKeyTime = 0;
     loadExercise();
-    screen = 'lesson';
+    screen = "lesson";
   }
 
   function loadExercise(): void {
-    const lesson = STAGES[currentStageIndex].lessons[currentLessonIndex];
-    const words = lesson.exercises[exerciseIndex];
-    prompt = words.join(' ');
+    prompt = at(currentLesson.exercises, exerciseIndex).join(" ");
     cursorPos = 0;
-    charResults = Array(prompt.length).fill('pending');
-    lastPressedKey = '';
+    charResults = Array(prompt.length).fill("pending");
+    lastPressedKey = "";
   }
 
   function handleKey(e: KeyboardEvent): void {
-    if (screen !== 'lesson') return;
+    if (screen !== "lesson") return;
     if (isExerciseDone) return;
 
-    if (e.key === 'Escape') {
+    if (e.key === "Escape") {
       e.preventDefault();
       goToTrainingHome();
       return;
@@ -232,10 +204,10 @@ function createTrainingStore() {
     if (e.repeat || e.isComposing || e.metaKey || e.ctrlKey) return;
 
     // Ignore modifier-only keys, tab, etc.
-    if (e.key.length !== 1 && e.key !== ' ') return;
+    if (e.key.length !== 1 && e.key !== " ") return;
     e.preventDefault();
 
-    const expected = prompt[cursorPos];
+    const expected = prompt.charAt(cursorPos);
     const typed = e.key;
     const now = performance.now();
     const prevKeyTime = lastKeyTime;
@@ -256,7 +228,7 @@ function createTrainingStore() {
 
     if (typed === expected) {
       lastPressCorrect = true;
-      charResults[cursorPos] = 'correct';
+      charResults[cursorPos] = "correct";
       charResults = [...charResults];
       cursorPos++;
       correctCount++;
@@ -291,7 +263,7 @@ function createTrainingStore() {
       }
     } else {
       lastPressCorrect = false;
-      charResults[cursorPos] = 'error';
+      charResults[cursorPos] = "error";
       charResults = [...charResults];
       errorCount++;
       currentStreak = 0;
@@ -306,8 +278,8 @@ function createTrainingStore() {
 
       // Reset the error state after a brief flash
       setTimeout(() => {
-        if (charResults[cursorPos] === 'error') {
-          charResults[cursorPos] = 'pending';
+        if (charResults[cursorPos] === "error") {
+          charResults[cursorPos] = "pending";
           charResults = [...charResults];
         }
       }, 300);
@@ -321,7 +293,7 @@ function createTrainingStore() {
         streakMessage = `${m} in a row!`;
         if (streakTimeout) clearTimeout(streakTimeout);
         streakTimeout = setTimeout(() => {
-          streakMessage = '';
+          streakMessage = "";
         }, 2000);
         // Play a special streak sound (ascending tones)
         sndWord();
@@ -331,8 +303,7 @@ function createTrainingStore() {
   }
 
   function advanceExercise(): void {
-    const lesson = STAGES[currentStageIndex].lessons[currentLessonIndex];
-    if (exerciseIndex < lesson.exercises.length - 1) {
+    if (exerciseIndex < exerciseCount - 1) {
       exerciseIndex++;
       loadExercise();
     } else {
@@ -341,18 +312,10 @@ function createTrainingStore() {
   }
 
   function completeLesson(): void {
-    const lessonDef = STAGES[currentStageIndex].lessons[currentLessonIndex];
-    const acc =
-      correctCount + errorCount > 0
-        ? Math.round((correctCount / (correctCount + errorCount)) * 100)
-        : 100;
-    const finalWpm = activeTimeMs > 0 ? Math.round(correctCount / 5 / (activeTimeMs / 60000)) : 0;
-
-    // Calculate stars
-    let stars = 0;
-    for (const threshold of STAR_THRESHOLDS) {
-      if (acc >= threshold) stars++;
-    }
+    const lessonDef = currentLesson;
+    const acc = accuracy;
+    const finalWpm = wpm;
+    const stars = STAR_THRESHOLDS.filter((threshold) => acc >= threshold).length;
 
     // Update lesson progress
     const prev = persistence.lessons[lessonDef.id];
@@ -374,7 +337,7 @@ function createTrainingStore() {
     updateStreak();
 
     // Check for new badges
-    const newBadges = checkBadges(acc, finalWpm, lessonDef.id);
+    const newBadges = checkBadges(acc, finalWpm);
 
     // Save
     persistence = { ...persistence };
@@ -383,7 +346,7 @@ function createTrainingStore() {
     sndLevelUp();
 
     completeData = {
-      stageId: STAGES[currentStageIndex].id,
+      stageId: currentStage.id,
       lessonId: lessonDef.id,
       accuracy: acc,
       wpm: finalWpm,
@@ -394,7 +357,7 @@ function createTrainingStore() {
       newBadges,
       isNewBest,
     };
-    screen = 'complete';
+    screen = "complete";
   }
 
   function updateStreak(): void {
@@ -404,70 +367,68 @@ function createTrainingStore() {
 
     if (s.lastPracticeDate === yesterdayStr()) {
       s.current++;
-    } else if (s.lastPracticeDate !== today) {
+    } else {
       s.current = 1;
     }
     s.lastPracticeDate = today;
     if (s.current > s.longestStreak) s.longestStreak = s.current;
   }
 
-  function checkBadges(acc: number, finalWpm: number, _lessonId: string): string[] {
+  function checkBadges(acc: number, finalWpm: number): string[] {
     const earned: string[] = [];
     const has = (id: string) => persistence.badges.includes(id);
 
     // First Steps
-    if (!has('first_steps')) {
-      earned.push('first_steps');
+    if (!has("first_steps")) {
+      earned.push("first_steps");
     }
 
     // Home Row Hero - every stage 1 lesson at 2+ stars
-    if (!has('home_row_hero')) {
-      const allMastered = STAGES[0].lessons.every(
-        (l) => (persistence.lessons[l.id]?.stars ?? 0) >= 2,
-      );
-      if (allMastered) earned.push('home_row_hero');
+    if (!has("home_row_hero")) {
+      const allMastered = at(STAGES, 0).lessons.every((l) => (persistence.lessons[l.id]?.stars ?? 0) >= 2);
+      if (allMastered) earned.push("home_row_hero");
     }
 
     // Full Keyboard - stages 1-3 completed
-    if (!has('full_keyboard')) {
+    if (!has("full_keyboard")) {
       const allDone = STAGES.slice(0, 3)
         .flatMap((s) => s.lessons)
         .every((l) => persistence.lessons[l.id]?.completed);
-      if (allDone) earned.push('full_keyboard');
+      if (allDone) earned.push("full_keyboard");
     }
 
     // Speed Demon
-    if (!has('speed_demon') && finalWpm >= 30) {
-      earned.push('speed_demon');
+    if (!has("speed_demon") && finalWpm >= 30) {
+      earned.push("speed_demon");
     }
 
     // Perfect Run
-    if (!has('perfect_run') && acc === 100) {
-      earned.push('perfect_run');
+    if (!has("perfect_run") && acc === 100) {
+      earned.push("perfect_run");
     }
 
     // Week Warrior
-    if (!has('week_warrior') && persistence.streak.current >= 7) {
-      earned.push('week_warrior');
+    if (!has("week_warrior") && persistence.streak.current >= 7) {
+      earned.push("week_warrior");
     }
 
     // No Peeking
-    if (!has('no_peeking') && persistence.settings.keyboardMode === 'hidden') {
-      earned.push('no_peeking');
+    if (!has("no_peeking") && persistence.settings.keyboardMode === "hidden") {
+      earned.push("no_peeking");
     }
 
     // Dedicated - 10 unique lessons completed
-    if (!has('ten_lessons')) {
+    if (!has("ten_lessons")) {
       const completedCount = Object.values(persistence.lessons).filter((l) => l.completed).length;
-      if (completedCount >= 10) earned.push('ten_lessons');
+      if (completedCount >= 10) earned.push("ten_lessons");
     }
 
     // All Stars
-    if (!has('all_stars')) {
+    if (!has("all_stars")) {
       const allPerfect = STAGES.flatMap((s) => s.lessons).every(
         (l) => (persistence.lessons[l.id]?.stars ?? 0) >= 3,
       );
-      if (allPerfect) earned.push('all_stars');
+      if (allPerfect) earned.push("all_stars");
     }
 
     for (const id of earned) {
@@ -479,15 +440,14 @@ function createTrainingStore() {
     return earned;
   }
 
-  function setKeyboardMode(mode: 'always' | 'hidden'): void {
+  function setKeyboardMode(mode: "always" | "hidden"): void {
     persistence.settings.keyboardMode = mode;
     persistence = { ...persistence };
     saveUserData(currentUser, persistence);
   }
 
   function nextLesson(): void {
-    const stage = STAGES[currentStageIndex];
-    if (currentLessonIndex < stage.lessons.length - 1) {
+    if (currentLessonIndex < currentStage.lessons.length - 1) {
       startLesson(currentStageIndex, currentLessonIndex + 1);
     } else if (currentStageIndex < STAGES.length - 1) {
       startLesson(currentStageIndex + 1, 0);

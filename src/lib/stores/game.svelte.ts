@@ -1,6 +1,8 @@
-import { WORDS, LEVEL_NAMES, LEVEL_BADGES } from '../data/words';
-import { DIFFICULTY } from '../data/difficulty';
+import { WORDS, LEVEL_NAMES, LEVEL_BADGES } from "../data/words";
+import { DIFFICULTY } from "../data/difficulty";
 import type {
+  Difficulty,
+  GameScreen,
   FallingObject,
   CompletedWord,
   Grade,
@@ -8,8 +10,9 @@ import type {
   LevelUpData,
   GameOverData,
   WinData,
-} from '../types';
+} from "../types";
 import {
+  at,
   shuffle,
   pickRandom,
   calcPoints,
@@ -24,16 +27,16 @@ import {
   sndLevelUp,
   getCustomWords,
   saveHighScore,
-} from '../utils/helpers';
+} from "../utils/helpers";
 
 function createGameStore() {
   // ── Config ──
-  let playerName = $state('');
-  let difficulty = $state('normal');
+  let playerName = $state("");
+  let difficulty = $state<Difficulty>("normal");
   let timePerLevel = $state(30);
 
   // ── Screen state ──
-  let screen = $state('landing');
+  let screen = $state<GameScreen>("landing");
 
   // ── Game state ──
   let score = $state(0);
@@ -59,7 +62,7 @@ function createGameStore() {
   let wordQueue = $state<WordEntry[]>([]);
   let currentTarget = $state<FallingObject | null>(null);
   let typingStart = $state(0);
-  let inputValue = $state('');
+  let inputValue = $state("");
   let inputError = $state(false);
 
   // ── Level meta ──
@@ -80,8 +83,8 @@ function createGameStore() {
   // ── Derived ──
   const livesRemaining = $derived(maxLives - lives);
   const df = $derived(DIFFICULTY[difficulty]);
-  const currentLevelName = $derived(levelNames[level - 1] || '');
-  const currentLevelBadge = $derived(levelBadges[level - 1] || '');
+  const currentLevelName = $derived(levelNames[level - 1] || "");
+  const currentLevelBadge = $derived(levelBadges[level - 1] || "");
 
   function randomMeta(): void {
     levelNames = LEVEL_NAMES.map((p) => pickRandom(p));
@@ -104,16 +107,14 @@ function createGameStore() {
   }
 
   function autoTarget(): void {
-    if (fallingObjects.length > 0) {
-      setTarget(fallingObjects[0]);
-    } else {
-      currentTarget = null;
-    }
+    const next = fallingObjects[0];
+    if (next) setTarget(next);
+    else currentTarget = null;
   }
 
   function setTarget(obj: FallingObject): void {
     currentTarget = obj;
-    inputValue = '';
+    inputValue = "";
     typingStart = 0;
   }
 
@@ -125,7 +126,7 @@ function createGameStore() {
 
   // ── Public API ──
 
-  function setDifficulty(d: string): void {
+  function setDifficulty(d: Difficulty): void {
     difficulty = d;
   }
   function setTimePerLevel(t: number): void {
@@ -140,48 +141,33 @@ function createGameStore() {
 
   function startGame(): void {
     // Enter can fire again (held key, double press) while the level transition plays.
-    if (screen !== 'start') return;
-    playerName = playerName.trim().toUpperCase() || 'PLAYER';
-    score = 0;
-    level = 0;
-    completedWords = [];
-    lives = 0;
-    maxLives = df.ms;
-    totalSpeedBonus = 0;
-    totalTypos = 0;
-    totalMisses = 0;
-    levelGrades = [];
-    randomMeta();
-    screen = 'game';
-    startLevel(1);
+    if (screen !== "start") return;
+    playerName = playerName.trim().toUpperCase() || "PLAYER";
+    restart();
   }
 
   function restart(): void {
-    clearAll();
     score = 0;
-    level = 0;
     completedWords = [];
-    lives = 0;
     maxLives = df.ms;
     totalSpeedBonus = 0;
     totalTypos = 0;
     totalMisses = 0;
     levelGrades = [];
     randomMeta();
-    screen = 'game';
     startLevel(1);
   }
 
   function goHome(): void {
     clearAll();
-    playerName = '';
-    screen = 'start';
+    playerName = "";
+    screen = "start";
   }
 
   function goToLanding(): void {
     clearAll();
-    playerName = '';
-    screen = 'landing';
+    playerName = "";
+    screen = "landing";
   }
 
   function clearAll(): void {
@@ -192,7 +178,7 @@ function createGameStore() {
     wordQueue = [];
     currentTarget = null;
     running = false;
-    inputValue = '';
+    inputValue = "";
     typingStart = 0;
   }
 
@@ -207,27 +193,27 @@ function createGameStore() {
     levelTypos = 0;
     levelSpeedBonus = 0;
     typingStart = 0;
-    inputValue = '';
+    inputValue = "";
 
     const pool = getWordsForLevel(lv);
     shuffle(pool);
     wordQueue = pool.slice(0, df.wc);
 
-    screen = 'levelTransition';
+    screen = "levelTransition";
     levelStartTimer = setTimeout(() => {
       levelStartTimer = null;
-      screen = 'game';
+      screen = "game";
       spawn();
-      spawnTimer = setInterval(spawn, df.si[lv - 1]);
+      spawnTimer = setInterval(spawn, at(df.si, lv - 1));
       gameTimer = setInterval(tick, 1000);
     }, 1800);
   }
 
   function getWordsForLevel(lv: number): WordEntry[] {
-    const base = [...WORDS[lv]];
+    const base = WORDS[lv] ?? [];
     const custom = getCustomWords()
       .filter((x) => x.l === lv)
-      .map((x) => ({ w: x.w, i: '📝', d: x.d }));
+      .map((x) => ({ w: x.w, i: "📝", d: x.d }));
     return base.concat(custom);
   }
 
@@ -245,14 +231,14 @@ function createGameStore() {
 
   function spawn(): void {
     if (!running || timeLeft <= 0) return;
-    if (wordQueue.length === 0) {
+    const wd = wordQueue[0];
+    if (!wd) {
       if (fallingObjects.length === 0) levelDone();
       return;
     }
-    const wd = wordQueue[0];
     wordQueue = wordQueue.slice(1);
     const id = ++objectId;
-    const fallDuration = df.sp[level - 1];
+    const fallDuration = at(df.sp, level - 1);
     const leftPos = 8 + Math.random() * 74;
 
     const obj: FallingObject = {
@@ -280,12 +266,12 @@ function createGameStore() {
     totalMisses++;
     removeObject(obj);
     currentTarget = null;
-    inputValue = '';
+    inputValue = "";
     typingStart = 0;
     autoTarget();
 
     if (lives >= maxLives) {
-      gameOver('miss');
+      gameOver();
       return;
     }
     checkLevelComplete();
@@ -294,11 +280,11 @@ function createGameStore() {
   function handleKeydown(e: KeyboardEvent): void {
     if (!running) return;
 
-    if (e.key === 'Tab') {
+    if (e.key === "Tab") {
       e.preventDefault();
       return;
     }
-    if (e.key === 'Escape') {
+    if (e.key === "Escape") {
       e.preventDefault();
       goHome();
       return;
@@ -309,31 +295,14 @@ function createGameStore() {
     }
     // Leave shortcuts (Cmd/Ctrl + key) to the browser and skip IME composition.
     if (e.metaKey || e.ctrlKey || e.isComposing) return;
-    if (['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    if (["Backspace", "Delete", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
     if (e.key.length !== 1) return;
 
+    // Any falling word that starts this way is fine: handleInput switches to it.
     const nextVal = (inputValue + e.key).toLowerCase();
-
-    if (!currentTarget) {
-      const found = fallingObjects.some((o) => o.word.startsWith(nextVal));
-      if (!found) {
-        e.preventDefault();
-        rejectKey();
-        return;
-      }
-    } else {
-      if (currentTarget.word.startsWith(nextVal)) {
-        // good
-      } else {
-        const found = fallingObjects.some(
-          (o) => o.id !== currentTarget!.id && o.word.startsWith(nextVal),
-        );
-        if (!found) {
-          e.preventDefault();
-          rejectKey();
-          return;
-        }
-      }
+    if (!fallingObjects.some((o) => o.word.startsWith(nextVal))) {
+      e.preventDefault();
+      rejectKey();
     }
   }
 
@@ -353,9 +322,7 @@ function createGameStore() {
         updateTypedProgress(currentTarget, v.length);
         if (v === currentTarget.word) wordCompleted(currentTarget);
       } else {
-        const match = fallingObjects.find(
-          (o) => o.id !== currentTarget!.id && o.word.startsWith(v),
-        );
+        const match = fallingObjects.find((o) => o.id !== currentTarget!.id && o.word.startsWith(v));
         if (match) switchTarget(match, v);
       }
     }
@@ -386,7 +353,7 @@ function createGameStore() {
     }, 200);
   }
 
-  function wordCompleted(obj: FallingObject): { pts: number; sb: number } {
+  function wordCompleted(obj: FallingObject): void {
     sndWord();
     const pts = calcPoints(obj.word, level);
     const elapsed = typingStart > 0 ? performance.now() - typingStart : 5000;
@@ -399,12 +366,10 @@ function createGameStore() {
     completedWords = [...completedWords, { w: obj.word, i: obj.icon, d: obj.def, p: pts, sb }];
     removeObject(obj);
     currentTarget = null;
-    inputValue = '';
+    inputValue = "";
     typingStart = 0;
     autoTarget();
     checkLevelComplete();
-
-    return { pts, sb };
   }
 
   function levelDone(): void {
@@ -414,19 +379,12 @@ function createGameStore() {
 
     const wordsSpawned = levelWordsDone + levelMisses;
     const avgSpd = levelWordsDone > 0 ? levelSpeedBonus / levelWordsDone : 0;
-    const grade = calcGrade(
-      levelWordsDone,
-      wordsSpawned,
-      levelMisses,
-      maxLives,
-      avgSpd,
-      levelTypos,
-    );
+    const grade = calcGrade(levelWordsDone, wordsSpawned, levelMisses, maxLives, avgSpd, levelTypos);
     levelGrades = [...levelGrades, grade];
 
     levelUpData = {
-      levelName: levelNames[level - 1],
-      badge: levelBadges[level - 1],
+      levelName: currentLevelName,
+      badge: currentLevelBadge,
       wordsDone: levelWordsDone,
       wordsSpawned,
       misses: levelMisses,
@@ -435,9 +393,9 @@ function createGameStore() {
       speedBonus: levelSpeedBonus,
       timeRemaining: timeLeft,
       grade,
-      isLastLevel: level >= 5,
+      isLastLevel: level >= LEVEL_NAMES.length,
     };
-    screen = 'levelUp';
+    screen = "levelUp";
   }
 
   function nextLevel(): void {
@@ -446,7 +404,7 @@ function createGameStore() {
 
   function showWinScreen(): void {
     const overall = calcOverallGrade(levelGrades);
-    const breakdown = levelGrades.map((g, i) => `L${i + 1}: ${g.letter}`).join('  ');
+    const breakdown = levelGrades.map((g, i) => `L${i + 1}: ${g.letter}`).join("  ");
 
     winData = {
       playerName,
@@ -456,11 +414,11 @@ function createGameStore() {
       overallGrade: overall,
       breakdown,
     };
-    saveHighScore(playerName, score, overall.letter + ' - ' + levelNames[4]);
-    screen = 'win';
+    saveHighScore(playerName, score, `${overall.letter} - ${currentLevelName}`);
+    screen = "win";
   }
 
-  function gameOver(reason: string): void {
+  function gameOver(): void {
     running = false;
     clearIntervals();
     sndGameOver();
@@ -468,33 +426,24 @@ function createGameStore() {
 
     const wordsSpawned = completedWords.length + totalMisses;
     const avgSpd = completedWords.length > 0 ? totalSpeedBonus / completedWords.length : 0;
-    const grade = calcGrade(
-      completedWords.length,
-      wordsSpawned,
-      lives,
-      maxLives,
-      avgSpd,
-      totalTypos,
-    );
+    const grade = calcGrade(completedWords.length, wordsSpawned, lives, maxLives, avgSpd, totalTypos);
 
     gameOverData = {
-      reason,
       wordsDone: completedWords.length,
       totalScore: score,
       levelReached: level,
       grade,
-      message:
-        reason === 'miss' ? `Too many words escaped! (${lives}/${maxLives})` : 'Time ran out!',
+      message: `Too many words escaped! (${lives}/${maxLives})`,
     };
-    saveHighScore(playerName, score, grade.letter + ' - ' + levelNames[Math.min(level - 1, 4)]);
-    screen = 'gameOver';
+    saveHighScore(playerName, score, `${grade.letter} - ${currentLevelName}`);
+    screen = "gameOver";
   }
 
   function openCustomWords(): void {
-    screen = 'customWords';
+    screen = "customWords";
   }
   function closeCustomWords(): void {
-    screen = 'start';
+    screen = "start";
   }
 
   return {

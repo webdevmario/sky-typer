@@ -1,24 +1,20 @@
 <script lang="ts">
-  import { game } from '../stores/game.svelte';
-  import GradeDisplay from './GradeDisplay.svelte';
+  import { game } from "../stores/game.svelte";
+  import GradeDisplay from "./GradeDisplay.svelte";
 
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter' && game.screen === 'gameOver') game.restart();
+    if (e.key === "Enter" && game.screen === "gameOver") game.restart();
   }
 
   $effect(() => {
-    if (game.screen === 'gameOver') {
-      document.addEventListener('keydown', handleKeydown);
-      return () => document.removeEventListener('keydown', handleKeydown);
+    if (game.screen === "gameOver") {
+      document.addEventListener("keydown", handleKeydown);
+      return () => document.removeEventListener("keydown", handleKeydown);
     }
   });
 </script>
 
-<div
-  class="overlay"
-  class:visible={game.screen === 'gameOver'}
-  inert={!(game.screen === 'gameOver')}
->
+<div class="overlay" class:visible={game.screen === "gameOver"} inert={!(game.screen === "gameOver")}>
   {#if game.gameOverData}
     <div class="card">
       <div class="emoji-hero">💥</div>
@@ -94,7 +90,7 @@
     margin-bottom: 8px;
   }
   .title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 34px;
     margin-bottom: 6px;
   }
@@ -103,7 +99,7 @@
     text-shadow: 0 0 30px rgba(255, 68, 68, 0.4);
   }
   .message {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     opacity: 0.7;
     margin-bottom: 16px;
@@ -121,7 +117,7 @@
     text-align: center;
   }
   .stat-value {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 22px;
     font-weight: 700;
     color: var(--cyan);

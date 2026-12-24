@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap");
 
 *,
 *::before,
@@ -27,7 +27,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: 'Nunito', sans-serif;
+  font-family: "Nunito", sans-serif;
 }
 
 body {
@@ -49,7 +49,7 @@ body {
   min-height: 48px;
   gap: 8px;
   padding: 11px 24px;
-  font-family: 'Fredoka', sans-serif;
+  font-family: "Fredoka", sans-serif;
   font-size: 15px;
   font-weight: 600;
   border: none;
@@ -102,7 +102,7 @@ body {
 .clear-name-btn::before,
 .cw-remove::before,
 .name-chip::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 50%;
   top: 50%;

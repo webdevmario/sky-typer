@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { game } from '../stores/game.svelte';
+  import { game } from "../stores/game.svelte";
 </script>
 
 <div
   class="level-transition"
-  class:visible={game.screen === 'levelTransition'}
-  inert={!(game.screen === 'levelTransition')}
+  class:visible={game.screen === "levelTransition"}
+  inert={!(game.screen === "levelTransition")}
 >
   <div class="lt-content">
     <div class="lt-level">LEVEL {game.level}</div>
@@ -47,7 +47,7 @@
     }
   }
   .lt-level {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 70px;
     background: linear-gradient(135deg, var(--gold), var(--pink));
     -webkit-background-clip: text;
@@ -55,7 +55,7 @@
     background-clip: text;
   }
   .lt-name {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 20px;
     color: var(--cyan);
     margin-top: 4px;

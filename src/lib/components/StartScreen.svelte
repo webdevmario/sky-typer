@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { game } from '../stores/game.svelte';
-  import { getHighScores, clearHighScores, updateHighScoreName } from '../utils/helpers';
+  import { game } from "../stores/game.svelte";
+  import { getHighScores, clearHighScores, updateHighScoreName } from "../utils/helpers";
 
-  let nameValue = $state('');
+  let nameValue = $state("");
   let highScores = $state(getHighScores());
 
   // Refresh scores and sync name whenever we return to the start screen
   $effect(() => {
-    if (game.screen === 'start') {
+    if (game.screen === "start") {
       highScores = getHighScores();
       nameValue = game.playerName;
     }
@@ -37,24 +37,24 @@
   let nameInputEl = $state<HTMLInputElement | null>(null);
   // Focus the name box each time this screen opens (hardware keyboards can type straight away).
   $effect(() => {
-    if (game.screen === 'start' && nameInputEl) nameInputEl.focus();
+    if (game.screen === "start" && nameInputEl) nameInputEl.focus();
   });
 
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter' && !e.repeat && nameValue.trim().length > 0) game.startGame();
+    if (e.key === "Enter" && !e.repeat && nameValue.trim().length > 0) game.startGame();
   }
 
   let editingIndex = $state<number | null>(null);
-  let editName = $state('');
+  let editName = $state("");
 
   function formatDate(ts: number): string {
     const d = new Date(ts);
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   }
 
   function startEdit(i: number) {
     editingIndex = i;
-    editName = highScores[i].n;
+    editName = highScores[i]?.n ?? "";
   }
 
   function saveEdit(i: number) {
@@ -67,15 +67,15 @@
   }
 
   function handleEditKeydown(e: KeyboardEvent, i: number) {
-    if (e.key === 'Enter') saveEdit(i);
-    if (e.key === 'Escape') editingIndex = null;
+    if (e.key === "Enter") saveEdit(i);
+    if (e.key === "Escape") editingIndex = null;
     e.stopPropagation();
   }
 
   let canStart = $derived(nameValue.trim().length > 0);
 </script>
 
-<div class="overlay" class:visible={game.screen === 'start'} inert={!(game.screen === 'start')}>
+<div class="overlay" class:visible={game.screen === "start"} inert={!(game.screen === "start")}>
   <div class="card">
     <button class="back-btn" onclick={() => game.goToLanding()}>← Back</button>
     <div class="emoji-hero">🌠</div>
@@ -102,8 +102,8 @@
             <button
               class="clear-name-btn"
               onclick={() => {
-                nameValue = '';
-                game.setPlayerName('');
+                nameValue = "";
+                game.setPlayerName("");
               }}
               tabindex="-1"
             >
@@ -115,9 +115,7 @@
 
       {#if recentPlayers.length > 0}
         <div class="quick-pick">
-          <div class="label center" style="margin-bottom: 4px; font-size: 14px;">
-            Previous Players
-          </div>
+          <div class="label center" style="margin-bottom: 4px; font-size: 14px;">Previous Players</div>
           <div class="quick-names">
             {#each recentPlayers as name (name)}
               <button
@@ -140,18 +138,18 @@
         <div class="toggle-row">
           <button
             class="toggle-btn"
-            class:selected={game.difficulty === 'easy'}
-            onclick={() => game.setDifficulty('easy')}>🌱 Easy</button
+            class:selected={game.difficulty === "easy"}
+            onclick={() => game.setDifficulty("easy")}>🌱 Easy</button
           >
           <button
             class="toggle-btn"
-            class:selected={game.difficulty === 'normal'}
-            onclick={() => game.setDifficulty('normal')}>⚡ Normal</button
+            class:selected={game.difficulty === "normal"}
+            onclick={() => game.setDifficulty("normal")}>⚡ Normal</button
           >
           <button
             class="toggle-btn"
-            class:selected={game.difficulty === 'hard'}
-            onclick={() => game.setDifficulty('hard')}>🔥 Hard</button
+            class:selected={game.difficulty === "hard"}
+            onclick={() => game.setDifficulty("hard")}>🔥 Hard</button
           >
         </div>
       </div>
@@ -159,13 +157,9 @@
       <div class="field">
         <div class="label">Time per level</div>
         <div class="time-row">
-          <button class="time-btn" onclick={() => game.setTimePerLevel(game.timePerLevel - 5)}
-            >−</button
-          >
+          <button class="time-btn" onclick={() => game.setTimePerLevel(game.timePerLevel - 5)}>−</button>
           <div class="time-display">{game.timePerLevel}s</div>
-          <button class="time-btn" onclick={() => game.setTimePerLevel(game.timePerLevel + 5)}
-            >+</button
-          >
+          <button class="time-btn" onclick={() => game.setTimePerLevel(game.timePerLevel + 5)}>+</button>
         </div>
       </div>
     </div>
@@ -174,7 +168,7 @@
       <button class="btn btn-primary" disabled={!canStart} onclick={handleStart}>🎮 Start</button>
     </div>
     <div class="hint" class:ready={canStart}>
-      {canStart ? 'Press ENTER to start' : 'Enter your name to begin'}
+      {canStart ? "Press ENTER to start" : "Enter your name to begin"}
     </div>
 
     <div class="divider"></div>
@@ -187,7 +181,7 @@
         <div class="score-list">
           {#each highScores.slice(0, 5) as hs, i (hs.d)}
             <div class="score-row" class:odd={i % 2 === 1}>
-              <div class="rank">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</div>
+              <div class="rank">{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}</div>
               <div class="score-info">
                 {#if editingIndex === i}
                   <input
@@ -198,13 +192,12 @@
                     oninput={(e) => (editName = (e.target as HTMLInputElement).value)}
                     onkeydown={(e) => handleEditKeydown(e, i)}
                     onblur={() => saveEdit(i)}
-                    autofocus
+                    {@attach (input) => input.focus()}
                   />
                 {:else}
                   <div class="score-name-row">
                     <span class="score-name">{hs.n}</span>
-                    <button class="edit-btn" onclick={() => startEdit(i)} tabindex="-1">edit</button
-                    >
+                    <button class="edit-btn" onclick={() => startEdit(i)} tabindex="-1">edit</button>
                   </div>
                 {/if}
                 {#if hs.t}<div class="score-meta">{hs.t}</div>{/if}
@@ -216,9 +209,7 @@
         </div>
       {/if}
       <div class="secondary-actions">
-        <button class="btn btn-ghost btn-sm" onclick={() => game.openCustomWords()}
-          >📝 Custom words</button
-        >
+        <button class="btn btn-ghost btn-sm" onclick={() => game.openCustomWords()}>📝 Custom words</button>
         <button class="btn btn-ghost btn-sm" onclick={handleClear}>🗑️ Clear scores</button>
       </div>
     </div>
@@ -274,7 +265,7 @@
     position: absolute;
     top: 16px;
     left: 16px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     padding: 6px 14px;
@@ -295,7 +286,7 @@
     margin-bottom: 8px;
   }
   .title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 34px;
     margin-bottom: 6px;
     background: linear-gradient(135deg, var(--gold), var(--pink), var(--cyan));
@@ -304,7 +295,7 @@
     background-clip: text;
   }
   .subtitle {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     opacity: 0.7;
     margin-bottom: 20px;
@@ -321,7 +312,7 @@
   }
   .label {
     display: block;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
@@ -347,7 +338,7 @@
     border: none;
     background: rgba(255, 255, 255, 0.12);
     color: rgba(255, 255, 255, 0.72);
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
@@ -367,7 +358,7 @@
     min-height: 48px;
     width: 100%;
     padding: 10px 38px 10px 14px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 16px;
     font-weight: 600;
     text-align: center;
@@ -400,7 +391,7 @@
     flex: 1;
     padding: 9px 6px;
     text-align: center;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.04);
@@ -440,14 +431,14 @@
     align-items: center;
     justify-content: center;
     transition: all 0.2s;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
   }
   .time-btn:hover {
     border-color: var(--cyan);
     background: rgba(0, 229, 255, 0.12);
   }
   .time-display {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 22px;
     font-weight: 700;
     color: var(--orange);
@@ -501,7 +492,7 @@
     background: rgba(255, 255, 255, 0.03);
   }
   .rank {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 700;
     width: 26px;
@@ -514,7 +505,7 @@
     min-width: 0;
   }
   .score-name {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
@@ -527,7 +518,7 @@
     gap: 6px;
   }
   .edit-btn {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     padding: 1px 6px;
@@ -548,7 +539,7 @@
     color: rgba(255, 255, 255, 0.6);
   }
   .edit-name-input {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     padding: 2px 6px;
@@ -563,7 +554,7 @@
     letter-spacing: 0.5px;
   }
   .score-meta {
-    font-family: 'Nunito', sans-serif;
+    font-family: "Nunito", sans-serif;
     font-size: 14px;
     opacity: 0.78;
     white-space: nowrap;
@@ -571,12 +562,12 @@
     text-overflow: ellipsis;
   }
   .score-date {
-    font-family: 'Nunito', sans-serif;
+    font-family: "Nunito", sans-serif;
     font-size: 14px;
     opacity: 0.78;
   }
   .score-val {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 15px;
     font-weight: 700;
     color: var(--gold);
@@ -599,7 +590,7 @@
   }
   .name-chip {
     padding: 4px 12px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.5px;

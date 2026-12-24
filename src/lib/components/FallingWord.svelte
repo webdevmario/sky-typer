@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import type { FallingObject } from '../types';
-  import { game } from '../stores/game.svelte';
+  import { onMount } from "svelte";
+  import type { FallingObject } from "../types";
+  import { game } from "../stores/game.svelte";
 
   let { obj, gameAreaEl }: { obj: FallingObject; gameAreaEl: HTMLDivElement | null } = $props();
   let el = $state<HTMLDivElement | null>(null);
@@ -90,7 +90,7 @@
   }
 
   .word-label {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 15px;
     font-weight: 600;
     padding: 4px 14px;

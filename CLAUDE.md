@@ -5,7 +5,7 @@
 - **Stack**: Svelte 5 (runes) + Vite 7 + TypeScript
 - **No framework**: Plain Svelte, not SvelteKit (single-page game, no routing)
 - **Dev**: `npm run dev` (localhost:5173)
-- **Validate**: `npm run validate` (format + lint + type check)
+- **Validate**: `npm run validate` (types, lint, format, tests)
 - **Build**: `npm run build` (static output to dist/)
 
 ## Hosting
@@ -13,7 +13,7 @@
 - Own tailnet port (added 2026-12-09): https://shady-mac-mini.taila545c3.ts.net:8455 (tailnet only;
   `tailscale serve --bg --https=8455 http://127.0.0.1:5601`). Springboard tile under Kids (springboard#21).
 - Also inside the Tater Tot Academy hub: https://shady-mac-mini.taila545c3.ts.net:8453/sky-typer/
-  (`tailscale serve --bg --https=8453 --set-path=/sky-typer http://127.0.0.1:5601`). `base: './'` in `vite.config.js`
+  (`tailscale serve --bg --https=8453 --set-path=/sky-typer http://127.0.0.1:5601`). `base: "./"` in `vite.config.ts`
   makes the build work at both the root and that path. Both mappings point at the same server, so one deploy updates both.
 - Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
   are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
@@ -40,11 +40,22 @@ src/
     data/difficulty.ts         # Difficulty presets (fall speed, spawn, misses, word count)
     data/training-lessons.ts   # Training stages, lessons, word lists, keyboard maps
     data/training-config.ts    # Training thresholds, badges, WPM labels
-    utils/helpers.ts           # Pure functions: scoring, grading, audio, localStorage
+    utils/helpers.ts           # Scoring, grading, audio, high scores and custom words
+    utils/storage.svelte.ts    # Saving on this device, and whether it worked
     types.ts                   # Shared TypeScript interfaces
 ```
 
+## Code standards
+
+Rules: `~/Documents/claude/projects/code-standards/core.md`. `npm run validate` runs types, lint, formatting and tests; it passes
+before every commit, and GitHub runs it plus the build on every PR. Oxlint checks the code; ESLint is only here for the Svelte
+templates. Tests sit next to the file they cover.
+
 ## Key Patterns
+
+- Save and read through `utils/storage.svelte.ts`, never `localStorage` directly. A browser can refuse to save, and that must
+  never stop a game: `writeJson` returns false and `SaveNotice.svelte` tells the player.
+- `at(list, i)` for an item that has to be there (it throws if it isn't); a plain `list[i]` can be undefined.
 
 - Game and training have separate stores (`game.svelte.ts` and `training.svelte.ts`)
 - Both stores use the same closure pattern with Svelte 5 runes
@@ -101,5 +112,5 @@ Each stage has 3-5 lessons with 3 exercises each.
    buttons mix blue, pink-red and gold; Try again is red, which the design core keeps for errors); a sound on/off
    toggle; a reduced-motion mode (no shake or confetti); keep Start enabled and point at the name box instead of
    disabling it.
-2. (2026-12-09) Unit tests: Vitest would slot into the Vite config. Worth covering `calcGrade`/`calcOverallGrade`, the
-   local-day streak helpers, the saved-data readers and the timer lifecycle (fake timers).
+2. (2026-12-24) Code standards: the shared settings, checks on GitHub, tests, and a message when saving fails
+   (branch `claude/standards`). Dependency upgrades come later.

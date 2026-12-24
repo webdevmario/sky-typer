@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { game } from '../stores/game.svelte';
-  import GradeDisplay from './GradeDisplay.svelte';
+  import { game } from "../stores/game.svelte";
+  import GradeDisplay from "./GradeDisplay.svelte";
 
   function handleNext() {
     if (game.levelUpData?.isLastLevel) {
@@ -11,28 +11,28 @@
   }
 
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter' && game.screen === 'levelUp') handleNext();
+    if (e.key === "Enter" && game.screen === "levelUp") handleNext();
   }
 
   $effect(() => {
-    if (game.screen === 'levelUp') {
-      document.addEventListener('keydown', handleKeydown);
-      return () => document.removeEventListener('keydown', handleKeydown);
+    if (game.screen === "levelUp") {
+      document.addEventListener("keydown", handleKeydown);
+      return () => document.removeEventListener("keydown", handleKeydown);
     }
   });
 
   let gradeDetail = $derived(() => {
-    if (!game.levelUpData) return '';
+    if (!game.levelUpData) return "";
     const d = game.levelUpData;
     const parts = [`${d.wordsDone}/${d.wordsSpawned} words`];
     if (d.misses > 0) parts.push(`${d.misses} missed`);
     if (d.typos > 0) parts.push(`${d.typos} typos`);
     parts.push(`⚡${d.avgSpeed} avg speed bonus`);
-    return parts.join(', ');
+    return parts.join(", ");
   });
 </script>
 
-<div class="overlay" class:visible={game.screen === 'levelUp'} inert={!(game.screen === 'levelUp')}>
+<div class="overlay" class:visible={game.screen === "levelUp"} inert={!(game.screen === "levelUp")}>
   {#if game.levelUpData}
     <div class="card">
       <div class="emoji-hero">{game.levelUpData.badge}</div>
@@ -61,7 +61,7 @@
 
       <div class="actions">
         <button class="btn btn-primary" onclick={handleNext}>
-          {game.levelUpData.isLastLevel ? '🎉 See results' : '🚀 Next level'}
+          {game.levelUpData.isLastLevel ? "🎉 See results" : "🚀 Next level"}
         </button>
         <button class="btn btn-ghost btn-sm" onclick={() => game.restart()}>🔄 Restart</button>
         <button class="btn btn-ghost btn-sm" onclick={() => game.goHome()}>🏠 Home</button>
@@ -111,7 +111,7 @@
     margin-bottom: 8px;
   }
   .title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 34px;
     margin-bottom: 6px;
   }
@@ -130,7 +130,7 @@
     text-align: center;
   }
   .stat-value {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 22px;
     font-weight: 700;
     color: var(--cyan);

@@ -1,32 +1,32 @@
 <script lang="ts">
-  import { training } from '../../stores/training.svelte';
+  import { training } from "../../stores/training.svelte";
 
-  let nameValue = $state('');
-  let userNames = $derived(training.screen === 'userPicker' ? training.getUserNames() : []);
+  let nameValue = $state("");
+  let userNames = $derived(training.screen === "userPicker" ? training.getUserNames() : []);
 
   function handleCreate() {
     const trimmed = nameValue.trim();
     if (trimmed.length > 0) {
       training.createUser(trimmed);
-      nameValue = '';
+      nameValue = "";
     }
   }
 
   let nameInputEl = $state<HTMLInputElement | null>(null);
   $effect(() => {
-    if (training.screen === 'userPicker' && nameInputEl) nameInputEl.focus();
+    if (training.screen === "userPicker" && nameInputEl) nameInputEl.focus();
   });
 
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter') handleCreate();
-    if (e.key === 'Escape') training.exitTraining();
+    if (e.key === "Enter") handleCreate();
+    if (e.key === "Escape") training.exitTraining();
   }
 </script>
 
 <div
   class="overlay"
-  class:visible={training.screen === 'userPicker'}
-  inert={!(training.screen === 'userPicker')}
+  class:visible={training.screen === "userPicker"}
+  inert={!(training.screen === "userPicker")}
 >
   <div class="card">
     <button class="back-btn" onclick={() => training.exitTraining()}>← Back</button>
@@ -61,16 +61,12 @@
         onkeydown={handleKeydown}
         bind:this={nameInputEl}
       />
-      <button
-        class="btn btn-primary"
-        disabled={nameValue.trim().length === 0}
-        onclick={handleCreate}
-      >
+      <button class="btn btn-primary" disabled={nameValue.trim().length === 0} onclick={handleCreate}>
         Start training
       </button>
     </div>
     <div class="hint">
-      {nameValue.trim().length > 0 ? 'Press ENTER to start' : 'Type your name to begin'}
+      {nameValue.trim().length > 0 ? "Press ENTER to start" : "Type your name to begin"}
     </div>
   </div>
 </div>
@@ -117,7 +113,7 @@
     position: absolute;
     top: 16px;
     left: 16px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     padding: 6px 14px;
@@ -138,7 +134,7 @@
     margin-bottom: 8px;
   }
   .title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 30px;
     margin-bottom: 4px;
     background: linear-gradient(135deg, var(--cyan), var(--green));
@@ -147,14 +143,14 @@
     background-clip: text;
   }
   .subtitle {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 15px;
     opacity: 0.78;
     margin-bottom: 20px;
   }
 
   .section-label {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
@@ -183,7 +179,7 @@
     color: var(--txt);
     cursor: pointer;
     transition: all 0.2s;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     text-align: left;
   }
   .user-btn:hover {
@@ -202,7 +198,7 @@
   }
 
   .divider-text {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     opacity: 0.78;
     margin: 12px 0;
@@ -222,7 +218,7 @@
     min-height: 48px;
     width: 100%;
     padding: 10px 14px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 16px;
     font-weight: 600;
     text-align: center;

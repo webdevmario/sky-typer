@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { game } from '../stores/game.svelte';
-  import FallingWord from './FallingWord.svelte';
+  import { onMount } from "svelte";
+  import { game } from "../stores/game.svelte";
+  import FallingWord from "./FallingWord.svelte";
 
   let gameAreaEl = $state<HTMLDivElement | null>(null);
   let inputEl = $state<HTMLInputElement | null>(null);
@@ -26,15 +26,15 @@
       if (game.running && inputEl) inputEl.focus();
     }
 
-    document.addEventListener('keydown', handleGlobalKeydown);
-    document.addEventListener('visibilitychange', handleVisibility);
-    document.addEventListener('click', handleClick);
+    document.addEventListener("keydown", handleGlobalKeydown);
+    document.addEventListener("visibilitychange", handleVisibility);
+    document.addEventListener("click", handleClick);
 
     return () => {
       clearInterval(focusInterval);
-      document.removeEventListener('keydown', handleGlobalKeydown);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      document.removeEventListener('click', handleClick);
+      document.removeEventListener("keydown", handleGlobalKeydown);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      document.removeEventListener("click", handleClick);
     };
   });
 
@@ -45,10 +45,10 @@
     game.handleInput((e.target as HTMLInputElement).value);
   }
 
-  let isGameScreen = $derived(game.screen === 'game');
+  let isGameScreen = $derived(game.screen === "game");
 </script>
 
-{#if isGameScreen || game.screen === 'levelTransition'}
+{#if isGameScreen || game.screen === "levelTransition"}
   <div class="game-area" bind:this={gameAreaEl}>
     {#each game.fallingObjects as obj (obj.id)}
       <FallingWord {obj} {gameAreaEl} />
@@ -107,7 +107,7 @@
     width: 100%;
     max-width: 500px;
     padding: 12px 24px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 22px;
     font-weight: 600;
     text-align: center;

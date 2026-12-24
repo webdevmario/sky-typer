@@ -44,6 +44,8 @@ export interface FallingObject {
   active: boolean;
 }
 
+export type Difficulty = "easy" | "normal" | "hard";
+
 export interface DifficultyPreset {
   sp: number[];
   si: number[];
@@ -65,8 +67,10 @@ export interface LevelUpData {
   isLastLevel: boolean;
 }
 
+export type GameScreen =
+  "landing" | "start" | "customWords" | "levelTransition" | "game" | "levelUp" | "gameOver" | "win";
+
 export interface GameOverData {
-  reason: string;
   wordsDone: number;
   totalScore: number;
   levelReached: number;
@@ -112,7 +116,7 @@ export interface TrainingPersistence {
   badges: string[];
   streak: StreakData;
   settings: {
-    keyboardMode: 'always' | 'hidden';
+    keyboardMode: "always" | "hidden";
   };
 }
 
