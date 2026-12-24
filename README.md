@@ -32,7 +32,7 @@ sky-typer/
 ├── src/
 │   ├── App.svelte                  # Root — composes all screens
 │   ├── app.css                     # Global styles, CSS variables, buttons
-│   ├── main.js                     # Vite entry point
+│   ├── main.ts                     # Vite entry point
 │   └── lib/
 │       ├── components/             # UI components (one per file)
 │       │   ├── Starfield.svelte    # Animated star/cloud background
@@ -47,15 +47,16 @@ sky-typer/
 │       │   ├── WinScreen.svelte
 │       │   └── CustomWordsScreen.svelte
 │       ├── stores/
-│       │   └── game.svelte.js      # All game state & logic (Svelte 5 runes)
+│       │   └── game.svelte.ts      # All game state & logic (Svelte 5 runes)
 │       ├── data/
-│       │   ├── words.js            # Word pools by level
-│       │   └── difficulty.js       # Difficulty presets
+│       │   ├── words.ts            # Word pools by level
+│       │   └── difficulty.ts       # Difficulty presets
 │       └── utils/
-│           └── helpers.js          # Scoring, grading, audio, localStorage
+│           ├── helpers.ts          # Scoring, grading, audio
+│           └── storage.svelte.ts   # Saving on this device, and whether it worked
 ├── index.html                      # HTML shell
 ├── package.json
-├── vite.config.js
+├── vite.config.ts
 ├── svelte.config.js
 └── .gitignore
 ```
@@ -70,7 +71,7 @@ sky-typer/
 
 ## Configuration
 
-Difficulty presets live in `src/lib/data/difficulty.js`. Word pools in `src/lib/data/words.js`. Both are plain JS objects — edit directly, no build config needed.
+Difficulty presets live in `src/lib/data/difficulty.ts`. Word pools in `src/lib/data/words.ts`. Both are plain JS objects — edit directly, no build config needed.
 
 See `DEVELOPMENT.md` for a full walkthrough of the architecture, Svelte concepts, and how to modify things.
 

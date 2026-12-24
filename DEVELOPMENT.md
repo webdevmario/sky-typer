@@ -6,10 +6,10 @@ A complete guide for setting up, understanding, and working on this project. Wri
 
 ## Prerequisites
 
-You need **Node.js 18+** and **npm**. Check with:
+You need **Node.js 24** and **npm**. Check with:
 
 ```bash
-node --version   # should be 18.x or higher
+node --version   # should be 24.x, see .nvmrc
 npm --version    # should be 9.x or higher
 ```
 
@@ -42,7 +42,8 @@ Vite will print a local URL (usually `http://localhost:5173`). Open it in your b
 - **TypeScript** — Strict mode, shared types in `src/lib/types.ts`
 - **Vite 7** — Dev server and bundler
 - **Prettier** — Auto-formatting with Svelte plugin (`.prettierrc`)
-- **ESLint** — Linting with TypeScript + Svelte parsers (`eslint.config.js`)
+- **Oxlint** and **ESLint** - Oxlint checks the code (`.oxlintrc.json`), ESLint only the Svelte templates (`eslint.config.js`)
+- **Vitest** - Tests, next to the file they cover
 - **svelte-check** — Type checking + a11y validation for `.svelte` files
 - **Web Audio API** — Sound effects (no external audio files)
 - **CSS** — Scoped per-component, global variables in `app.css`
@@ -57,12 +58,13 @@ Vite will print a local URL (usually `http://localhost:5173`). Open it in your b
 | `npm run dev`      | Starts Vite dev server with hot module replacement        |
 | `npm run build`    | Compiles everything into `dist/` for production           |
 | `npm run preview`  | Serves the `dist/` build locally to test before deploying |
-| `npm run check`    | Runs svelte-check (type errors + a11y warnings)           |
-| `npm run lint`     | Runs ESLint with auto-fix                                 |
+| `npm run typecheck` | Runs svelte-check (type errors + a11y warnings) |
+| `npm run lint` | Runs Oxlint on the code, then ESLint on the Svelte templates |
+| `npm test` | Runs the tests (Vitest) |
 | `npm run format`   | Runs Prettier on all files                                |
-| `npm run validate` | Runs format:check + lint:check + check in sequence        |
+| `npm run validate` | Types, lint, formatting and tests; run it before every commit |
 
-After `npm run build`, the `dist/` folder contains static HTML/CSS/JS you can deploy anywhere (Netlify, Vercel, GitHub Pages, any static host). The `vite.config.js` has `base: './'` so the build even works opened directly from the filesystem.
+After `npm run build`, the `dist/` folder contains static HTML/CSS/JS you can deploy anywhere (Netlify, Vercel, GitHub Pages, any static host). The `vite.config.ts` has `base: './'` so the build even works opened directly from the filesystem.
 
 ---
 
@@ -249,7 +251,8 @@ The project includes `.vscode/settings.json` for auto-format on save. When you f
 
 - **Svelte for VS Code** — syntax highlighting, intellisense, formatting for `.svelte` files
 - **Prettier** — auto-formats TS, JS, CSS, JSON on save
-- **ESLint** — inline error/warning squiggles
+- **Oxlint** and **ESLint** - Oxlint checks the code (`.oxlintrc.json`), ESLint only the Svelte templates (`eslint.config.js`)
+- **Vitest** - Tests, next to the file they cover
 
 Install all three. After that, saving any file auto-formats it and type errors appear inline.
 
@@ -300,7 +303,7 @@ No server runtime needed — it's all static HTML, CSS, and JS.
 You can't open the source `index.html` directly — it needs Vite to compile the Svelte code. Run `npm run dev` and open the URL it prints. If you want to open files directly, run `npm run build` first, then open `dist/index.html`.
 
 **"npm install fails"**
-Make sure you have Node 18+. Run `node --version` to check.
+Make sure you have Node 24. Run `node --version` to check.
 
 **"Fonts look wrong"**
 The project loads Google Fonts (Fredoka, Lilita One, Nunito) via CSS `@import`. You need internet access on first load. After that, browsers cache them.

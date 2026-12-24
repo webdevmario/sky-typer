@@ -27,3 +27,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Other checkouts made by Claude sessions
+.claude/worktrees/

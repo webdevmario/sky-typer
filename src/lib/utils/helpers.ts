@@ -1,20 +1,27 @@
+import { readJson, removeSaved, writeJson } from "./storage.svelte";
 import type { Grade, HighScore, CustomWord } from "../types";
+
+/** The item at `index`, for lists where a missing item can only be a bug. */
+export function at<T>(items: readonly T[], index: number): T {
+  const item = items[index];
+  if (item === undefined) throw new RangeError(`No item at ${index}, the list has ${items.length}`);
+  return item;
+}
 
 /** Fisher-Yates shuffle (in-place). */
 export function shuffle<T>(arr: T[]): T[] {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+    [arr[i], arr[j]] = [at(arr, j), at(arr, i)];
   }
   return arr;
 }
 
 /** Pick a random item from an array. */
 export function pickRandom<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+  return at(arr, Math.floor(Math.random() * arr.length));
 }
 
-/** Escape HTML for safe rendering. */
 // ── Scoring ──────────────────────────────────────────
 
 export function calcPoints(word: string, level: number): number {
@@ -34,30 +41,40 @@ export function calcSpeedBonus(word: string, ms: number): number {
 
 // ── Grading ──────────────────────────────────────────
 
-interface GradeDef {
+interface GradeDef extends Omit<Grade, "score"> {
+  /** Lowest level score that earns it. */
   min: number;
-  letter: string;
-  cls: string;
-  msg: string;
-  emoji: string;
+  /** Lowest average of level grades that earns it for the whole game. */
+  overallMin: number;
+  /** What one level with this grade counts for in that average. */
+  worth: number;
   requiresPerfect?: boolean;
 }
 
+const LOWEST_GRADE: GradeDef = {
+  min: 0,
+  overallMin: 0,
+  worth: 40,
+  letter: "C",
+  cls: "grade-c",
+  msg: "Nice try, practice more!",
+  emoji: "💡",
+};
+
+// prettier-ignore
+/** Best first. */
 const GRADES: GradeDef[] = [
-  {
-    min: 95,
-    letter: "A+",
-    cls: "grade-ap",
-    msg: "Absolutely perfect! 🌟",
-    emoji: "🤩",
-    requiresPerfect: true,
-  },
-  { min: 88, letter: "A", cls: "grade-a", msg: "Outstanding work!", emoji: "🎯" },
-  { min: 78, letter: "A-", cls: "grade-am", msg: "Excellent job!", emoji: "💪" },
-  { min: 65, letter: "B+", cls: "grade-bp", msg: "Really great effort!", emoji: "👏" },
-  { min: 50, letter: "B", cls: "grade-b", msg: "Good job, keep going!", emoji: "👍" },
-  { min: 0, letter: "C", cls: "grade-c", msg: "Nice try, practice more!", emoji: "💡" },
+  { min: 95, overallMin: 96, worth: 100, letter: "A+", cls: "grade-ap", msg: "Absolutely perfect! 🌟", emoji: "🤩", requiresPerfect: true },
+  { min: 88, overallMin: 88, worth: 92, letter: "A", cls: "grade-a", msg: "Outstanding work!", emoji: "🎯" },
+  { min: 78, overallMin: 78, worth: 82, letter: "A-", cls: "grade-am", msg: "Excellent job!", emoji: "💪" },
+  { min: 65, overallMin: 65, worth: 72, letter: "B+", cls: "grade-bp", msg: "Really great effort!", emoji: "👏" },
+  { min: 50, overallMin: 50, worth: 58, letter: "B", cls: "grade-b", msg: "Good job, keep going!", emoji: "👍" },
+  LOWEST_GRADE,
 ];
+
+function toGrade({ letter, cls, msg, emoji }: GradeDef, score: number): Grade {
+  return { letter, cls, msg, emoji, score };
+}
 
 export function calcGrade(
   done: number,
@@ -72,72 +89,39 @@ export function calcGrade(
   const spdF = Math.min(avgSpd / 80, 1);
   const typoPen = Math.max(0, 1 - typos * 0.08);
   const score = comp * 40 + missPen * 25 + spdF * 15 + typoPen * 20;
-
-  for (const g of GRADES) {
-    if (score >= g.min) {
-      if (g.requiresPerfect && (typos > 0 || misses > 0)) continue;
-      return { letter: g.letter, cls: g.cls, msg: g.msg, emoji: g.emoji, score };
-    }
-  }
-  const fallback = GRADES[GRADES.length - 1];
-  return {
-    letter: fallback.letter,
-    cls: fallback.cls,
-    msg: fallback.msg,
-    emoji: fallback.emoji,
-    score,
-  };
+  const perfect = typos === 0 && misses === 0;
+  const grade = GRADES.find((g) => score >= g.min && (perfect || !g.requiresPerfect));
+  return toGrade(grade ?? LOWEST_GRADE, score);
 }
 
-const GRADE_TO_NUM: Record<string, number> = {
-  "A+": 100,
-  A: 92,
-  "A-": 82,
-  "B+": 72,
-  B: 58,
-  C: 40,
-};
-
 export function calcOverallGrade(lvlGrades: Grade[]): Grade {
-  const scores = lvlGrades.map((g) => GRADE_TO_NUM[g.letter] || 58);
-  const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-
-  const thresholds: [number, GradeDef][] = [
-    [96, GRADES[0]],
-    [88, GRADES[1]],
-    [78, GRADES[2]],
-    [65, GRADES[3]],
-    [50, GRADES[4]],
-    [0, GRADES[5]],
-  ];
-  for (const [min, g] of thresholds) {
-    if (avg >= min) return { letter: g.letter, cls: g.cls, msg: g.msg, emoji: g.emoji, score: avg };
-  }
-  const fallback = GRADES[GRADES.length - 1];
-  return {
-    letter: fallback.letter,
-    cls: fallback.cls,
-    msg: fallback.msg,
-    emoji: fallback.emoji,
-    score: avg,
-  };
+  const worths = lvlGrades.map((g) => GRADES.find((def) => def.letter === g.letter)?.worth ?? 58);
+  const avg = worths.reduce((a, b) => a + b, 0) / worths.length;
+  return toGrade(GRADES.find((g) => avg >= g.overallMin) ?? LOWEST_GRADE, avg);
 }
 
 // ── Audio ────────────────────────────────────────────
 
 let actx: AudioContext | null = null;
 
-function ensureAudio(): void {
-  if (!actx) actx = new AudioContext();
-  if (actx.state === "suspended") actx.resume();
+/** The shared audio context, awake. Browsers keep it asleep until the player presses something. */
+function audio(): AudioContext {
+  actx ??= new AudioContext();
+  if (actx.state === "suspended") {
+    // Still asleep means this sound is skipped; the next key press tries again.
+    actx.resume().catch(() => undefined);
+  }
+  return actx;
 }
 
-function tone(freq: number, time: number, type: OscillatorType, vol: number, dur: number): void {
-  if (!actx) return;
-  const o = actx.createOscillator();
-  const g = actx.createGain();
+/** One note, `delay` seconds from now. */
+function tone(freq: number, delay: number, type: OscillatorType, vol: number, dur: number): void {
+  const ctx = audio();
+  const time = ctx.currentTime + delay;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
   o.connect(g);
-  g.connect(actx.destination);
+  g.connect(ctx.destination);
   o.type = type;
   o.frequency.setValueAtTime(freq, time);
   g.gain.setValueAtTime(vol, time);
@@ -147,29 +131,23 @@ function tone(freq: number, time: number, type: OscillatorType, vol: number, dur
 }
 
 export function sndType(): void {
-  ensureAudio();
-  tone(500 + Math.random() * 500, actx!.currentTime, "sine", 0.07, 0.08);
+  tone(500 + Math.random() * 500, 0, "sine", 0.07, 0.08);
 }
 export function sndWord(): void {
-  ensureAudio();
-  [523, 659, 784, 1047].forEach((f, i) => tone(f, actx!.currentTime + i * 0.07, "sine", 0.1, 0.25));
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, "sine", 0.1, 0.25));
 }
 export function sndMiss(): void {
-  ensureAudio();
-  tone(200, actx!.currentTime, "sawtooth", 0.06, 0.3);
+  tone(200, 0, "sawtooth", 0.06, 0.3);
 }
 export function sndErr(): void {
-  ensureAudio();
-  tone(150, actx!.currentTime, "square", 0.08, 0.12);
-  tone(120, actx!.currentTime + 0.06, "square", 0.06, 0.12);
+  tone(150, 0, "square", 0.08, 0.12);
+  tone(120, 0.06, "square", 0.06, 0.12);
 }
 export function sndGameOver(): void {
-  ensureAudio();
-  [400, 350, 300, 200].forEach((f, i) => tone(f, actx!.currentTime + i * 0.15, "sawtooth", 0.07, 0.3));
+  [400, 350, 300, 200].forEach((f, i) => tone(f, i * 0.15, "sawtooth", 0.07, 0.3));
 }
 export function sndLevelUp(): void {
-  ensureAudio();
-  [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, actx!.currentTime + i * 0.09, "sine", 0.1, 0.35));
+  [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.09, "sine", 0.1, 0.35));
 }
 
 // ── Local Storage ────────────────────────────────────
@@ -179,12 +157,8 @@ const CW_KEY = "skytyper_cw";
 
 // Saved data can be missing, corrupt or from an older version: keep only well-formed entries.
 function readList(key: string): unknown[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  const saved = readJson(key);
+  return Array.isArray(saved) ? saved : [];
 }
 
 function isHighScore(x: unknown): x is HighScore {
@@ -224,27 +198,28 @@ export function saveHighScore(name: string, score: number, tag: string): void {
   const hs = getHighScores();
   hs.push({ n: name, s: score, t: tag, d: Date.now() });
   hs.sort((a, b) => b.s - a.s);
-  localStorage.setItem(HS_KEY, JSON.stringify(hs.slice(0, 10)));
+  writeJson(HS_KEY, hs.slice(0, 10));
 }
 
 export function clearHighScores(): void {
-  localStorage.removeItem(HS_KEY);
+  removeSaved(HS_KEY);
 }
 
 export function updateHighScoreName(index: number, newName: string): void {
   const hs = getHighScores();
-  if (index >= 0 && index < hs.length) {
-    hs[index].n = newName;
-    localStorage.setItem(HS_KEY, JSON.stringify(hs));
-  }
+  const entry = hs[index];
+  if (!entry) return;
+  entry.n = newName;
+  writeJson(HS_KEY, hs);
 }
 
 export function getCustomWords(): CustomWord[] {
   return readList(CW_KEY).filter(isCustomWord);
 }
 
-export function saveCustomWords(list: CustomWord[]): void {
-  localStorage.setItem(CW_KEY, JSON.stringify(list));
+/** False when this device refused to save it. */
+export function saveCustomWords(list: CustomWord[]): boolean {
+  return writeJson(CW_KEY, list);
 }
 
 // ── Date helpers ────────────────────────────────────

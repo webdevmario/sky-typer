@@ -5,7 +5,7 @@
   let customWords = $state(getCustomWords());
   let wordInput = $state("");
   let defInput = $state("");
-  let result = $state<{ type: string; text: string } | null>(null); // { type: 'ok'|'err', text: '' }
+  let result = $state<{ type: "ok" | "err"; text: string } | null>(null);
 
   function refresh() {
     customWords = getCustomWords();
@@ -34,7 +34,10 @@
     }
     const lvl = wordLevel(word);
     list.push({ w: word, d: def, l: lvl });
-    saveCustomWords(list);
+    if (!saveCustomWords(list)) {
+      result = { type: "err", text: "That word wasn't added." };
+      return;
+    }
     result = { type: "ok", text: `✓ "${word}" added to Level ${lvl}!` };
     wordInput = "";
     defInput = "";
@@ -56,8 +59,8 @@
     <p class="message">Add your own words! They'll be mixed into the matching level.</p>
 
     <div class="cw-form">
-      <input class="cw-input" placeholder="Word..." maxlength="20" bind:value={wordInput} />
-      <input class="cw-input" placeholder="Definition..." bind:value={defInput} />
+      <input class="cw-input" placeholder="Word..." aria-label="Word" maxlength="20" bind:value={wordInput} />
+      <input class="cw-input" placeholder="Definition..." aria-label="Definition" bind:value={defInput} />
 
       {#if result}
         <div class="cw-result" class:ok={result.type === "ok"} class:err={result.type === "err"}>
@@ -79,7 +82,7 @@
               <span class="cw-word">{cw.w}</span>
               <span class="cw-def">{cw.d.substring(0, 40)}{cw.d.length > 40 ? "..." : ""}</span>
               <span class="cw-lvl">Lvl {cw.l}</span>
-              <button class="cw-remove" onclick={() => removeWord(i)}>✕</button>
+              <button class="cw-remove" aria-label="Remove {cw.w}" onclick={() => removeWord(i)}>✕</button>
             </div>
           {/each}
         {/if}
@@ -249,6 +252,8 @@
     flex-shrink: 0;
   }
   .cw-remove {
+    background: none;
+    border: none;
     cursor: pointer;
     color: rgba(255, 255, 255, 0.72);
     font-size: 16px;

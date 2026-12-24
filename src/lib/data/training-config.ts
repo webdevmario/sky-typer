@@ -1,29 +1,27 @@
 import type { BadgeDef } from "../types";
 
-// Mastery thresholds
-export const MASTERY = {
-  completed: { accuracy: 70, avgKeyMs: Infinity },
-  mastered: { accuracy: 85, avgKeyMs: 600 },
-  perfected: { accuracy: 95, avgKeyMs: 400 },
-};
-
 // Star thresholds (based on accuracy %)
 export const STAR_THRESHOLDS = [70, 85, 95] as const;
 
-// WPM labels for kids
-export const WPM_LABELS: { min: number; label: string; emoji: string }[] = [
+interface WpmLabel {
+  min: number;
+  label: string;
+  emoji: string;
+}
+
+const SLOWEST: WpmLabel = { min: 0, label: "Getting Started", emoji: "🚀" };
+
+// WPM labels for kids, fastest first
+const WPM_LABELS: WpmLabel[] = [
   { min: 40, label: "Lightning Typist", emoji: "⚡" },
   { min: 30, label: "Super Speed", emoji: "✈️" },
   { min: 20, label: "Fast Fingers", emoji: "🚗" },
   { min: 10, label: "Building Speed", emoji: "🚲" },
-  { min: 0, label: "Getting Started", emoji: "🚀" },
+  SLOWEST,
 ];
 
-export function getWpmLabel(wpm: number): { label: string; emoji: string } {
-  for (const entry of WPM_LABELS) {
-    if (wpm >= entry.min) return { label: entry.label, emoji: entry.emoji };
-  }
-  return WPM_LABELS[WPM_LABELS.length - 1];
+export function getWpmLabel(wpm: number): WpmLabel {
+  return WPM_LABELS.find((entry) => wpm >= entry.min) ?? SLOWEST;
 }
 
 // Idle threshold - pauses longer than this are excluded from WPM calculation

@@ -54,7 +54,7 @@
 
   function startEdit(i: number) {
     editingIndex = i;
-    editName = highScores[i].n;
+    editName = highScores[i]?.n ?? "";
   }
 
   function saveEdit(i: number) {
@@ -192,7 +192,7 @@
                     oninput={(e) => (editName = (e.target as HTMLInputElement).value)}
                     onkeydown={(e) => handleEditKeydown(e, i)}
                     onblur={() => saveEdit(i)}
-                    autofocus
+                    {@attach (input) => input.focus()}
                   />
                 {:else}
                   <div class="score-name-row">

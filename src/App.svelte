@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import Starfield from "./lib/components/Starfield.svelte";
   import StartScreen from "./lib/components/StartScreen.svelte";
   import GameHUD from "./lib/components/GameHUD.svelte";
@@ -14,6 +14,7 @@
   import TrainingLesson from "./lib/components/training/TrainingLesson.svelte";
   import TrainingComplete from "./lib/components/training/TrainingComplete.svelte";
   import HubHomeButton from "./lib/components/HubHomeButton.svelte";
+  import SaveNotice from "./lib/components/SaveNotice.svelte";
 </script>
 
 <Starfield />
@@ -31,3 +32,4 @@
 <TrainingLesson />
 <TrainingComplete />
 <HubHomeButton />
+<SaveNotice />
