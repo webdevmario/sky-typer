@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { game } from '../stores/game.svelte';
-  import { training } from '../stores/training.svelte';
+  import { game } from "../stores/game.svelte";
+  import { training } from "../stores/training.svelte";
 
   // Sky Typer runs inside the Tater Tot Academy hub at /sky-typer/. There the
   // hub is one Home Screen web app with no browser back button, so the landing
   // screen offers a way back to the games screen (/games/). Opened on its own, the button stays hidden.
-  const inHub = window.location.pathname.startsWith('/sky-typer/');
+  const inHub = window.location.pathname.startsWith("/sky-typer/");
 </script>
 
-{#if inHub && game.screen === 'landing' && training.screen === 'inactive'}
+{#if inHub && game.screen === "landing" && training.screen === "inactive"}
   <a class="hub-home" href="/games/">🏠 Home</a>
 {/if}
 
@@ -23,7 +23,7 @@
     background: var(--glass);
     border: 1px solid var(--glass-border);
     color: var(--txt);
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 18px;
     font-weight: 600;
     text-decoration: none;

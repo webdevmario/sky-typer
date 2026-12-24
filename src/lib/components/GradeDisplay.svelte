@@ -1,5 +1,5 @@
 <script lang="ts">
-  let { grade, detail = '' } = $props();
+  let { grade, detail = "" } = $props();
 </script>
 
 <div class="grade-wrap">
@@ -27,7 +27,7 @@
     position: relative;
   }
   .grade-circle::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     border-radius: 50%;
@@ -70,7 +70,7 @@
   }
 
   .grade-letter {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 48px;
     position: relative;
     z-index: 2;
@@ -95,14 +95,14 @@
   }
 
   .grade-msg {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     margin-top: 6px;
     opacity: 0.8;
   }
   .grade-detail {
-    font-family: 'Nunito', sans-serif;
+    font-family: "Nunito", sans-serif;
     font-size: 14px;
     opacity: 0.78;
     margin-top: 4px;

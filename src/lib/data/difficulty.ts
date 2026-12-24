@@ -1,4 +1,4 @@
-import type { DifficultyPreset } from '../types';
+import type { DifficultyPreset } from "../types";
 
 /**
  * Difficulty presets.

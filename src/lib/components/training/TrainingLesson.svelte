@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { training } from '../../stores/training.svelte';
-  import { getWpmLabel } from '../../data/training-config';
-  import TrainingKeyboard from './TrainingKeyboard.svelte';
+  import { onMount } from "svelte";
+  import { training } from "../../stores/training.svelte";
+  import { getWpmLabel } from "../../data/training-config";
+  import TrainingKeyboard from "./TrainingKeyboard.svelte";
 
   let wpmLabel = $derived(getWpmLabel(training.wpm));
   // Lessons check capital letters exactly, so warn when Caps Lock would turn every key red.
@@ -10,43 +10,38 @@
 
   onMount(() => {
     function onKey(e: KeyboardEvent) {
-      capsLockOn = e.getModifierState?.('CapsLock') ?? false;
-      if (training.screen === 'lesson') {
+      capsLockOn = e.getModifierState?.("CapsLock") ?? false;
+      if (training.screen === "lesson") {
         training.handleKey(e);
       }
     }
     function onKeyUp(e: KeyboardEvent) {
-      capsLockOn = e.getModifierState?.('CapsLock') ?? false;
+      capsLockOn = e.getModifierState?.("CapsLock") ?? false;
     }
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('keyup', onKeyUp);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("keyup", onKeyUp);
     return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('keyup', onKeyUp);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keyup", onKeyUp);
     };
   });
 </script>
 
-{#if training.screen === 'lesson'}
+{#if training.screen === "lesson"}
   <!-- HUD -->
   <header class="hud">
     <div class="hud-block">
       <div class="hud-label">Accuracy</div>
-      <div
-        class="hud-value"
-        class:good={training.accuracy >= 85}
-        class:warn={training.accuracy < 70}
-      >
+      <div class="hud-value" class:good={training.accuracy >= 85} class:warn={training.accuracy < 70}>
         {training.accuracy}%
       </div>
     </div>
 
     <div class="hud-center">
-      <div class="hud-title">{training.currentLesson?.title ?? ''}</div>
+      <div class="hud-title">{training.currentLesson?.title ?? ""}</div>
       <div class="hud-sub">
         {training.currentStage?.emoji}
-        Stage {training.currentStage?.id} - Exercise {training.exerciseIndex +
-          1}/{training.exerciseCount}
+        Stage {training.currentStage?.id} - Exercise {training.exerciseIndex + 1}/{training.exerciseCount}
       </div>
     </div>
 
@@ -82,13 +77,13 @@
 
     <div class="prompt-container">
       <div class="prompt-text">
-        {#each training.prompt.split('') as char, i (i)}
+        {#each training.prompt.split("") as char, i (i)}
           <span
             class="prompt-char"
-            class:correct={training.charResults[i] === 'correct'}
-            class:error={training.charResults[i] === 'error'}
+            class:correct={training.charResults[i] === "correct"}
+            class:error={training.charResults[i] === "error"}
             class:cursor={i === training.cursorPos}
-            class:space={char === ' '}>{char === ' ' ? '\u00A0' : char}</span
+            class:space={char === " "}>{char === " " ? "\u00A0" : char}</span
           >
         {/each}
       </div>
@@ -140,7 +135,7 @@
     opacity: 0.88;
   }
   .hud-value {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 19px;
     font-weight: 700;
     color: var(--green);
@@ -162,7 +157,7 @@
     text-align: center;
   }
   .hud-title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 16px;
     background: linear-gradient(135deg, var(--cyan), var(--green));
     -webkit-background-clip: text;
@@ -170,7 +165,7 @@
     background-clip: text;
   }
   .hud-sub {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     opacity: 0.88;
   }
@@ -191,7 +186,7 @@
     left: 12px;
     z-index: 110;
     padding: 6px 14px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);
@@ -217,7 +212,7 @@
     border-radius: 20px;
     background: rgba(255, 215, 0, 0.15);
     border: 1px solid rgba(255, 215, 0, 0.3);
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 16px;
     font-weight: 700;
     color: var(--gold);
@@ -250,7 +245,7 @@
   }
 
   .wpm-badge {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     opacity: 0.88;
@@ -269,7 +264,7 @@
   }
 
   .prompt-text {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 28px;
     font-weight: 600;
     letter-spacing: 3px;
@@ -302,7 +297,7 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     color: var(--green);
     opacity: 0.8;

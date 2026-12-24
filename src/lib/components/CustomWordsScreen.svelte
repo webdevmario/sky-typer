@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { game } from '../stores/game.svelte';
-  import { getCustomWords, saveCustomWords, wordLevel } from '../utils/helpers';
+  import { game } from "../stores/game.svelte";
+  import { getCustomWords, saveCustomWords, wordLevel } from "../utils/helpers";
 
   let customWords = $state(getCustomWords());
-  let wordInput = $state('');
-  let defInput = $state('');
+  let wordInput = $state("");
+  let defInput = $state("");
   let result = $state<{ type: string; text: string } | null>(null); // { type: 'ok'|'err', text: '' }
 
   function refresh() {
@@ -15,29 +15,29 @@
     const word = wordInput
       .trim()
       .toLowerCase()
-      .replace(/[^a-z]/g, '');
+      .replace(/[^a-z]/g, "");
     const def = defInput.trim();
     result = null;
 
     if (!word || word.length < 3) {
-      result = { type: 'err', text: 'Word must be at least 3 letters.' };
+      result = { type: "err", text: "Word must be at least 3 letters." };
       return;
     }
     if (!def || def.length < 5) {
-      result = { type: 'err', text: 'Please add a definition (at least 5 characters).' };
+      result = { type: "err", text: "Please add a definition (at least 5 characters)." };
       return;
     }
     const list = getCustomWords();
     if (list.some((x) => x.w === word)) {
-      result = { type: 'err', text: 'That word already exists!' };
+      result = { type: "err", text: "That word already exists!" };
       return;
     }
     const lvl = wordLevel(word);
     list.push({ w: word, d: def, l: lvl });
     saveCustomWords(list);
-    result = { type: 'ok', text: `✓ "${word}" added to Level ${lvl}!` };
-    wordInput = '';
-    defInput = '';
+    result = { type: "ok", text: `✓ "${word}" added to Level ${lvl}!` };
+    wordInput = "";
+    defInput = "";
     refresh();
   }
 
@@ -49,11 +49,7 @@
   }
 </script>
 
-<div
-  class="overlay"
-  class:visible={game.screen === 'customWords'}
-  inert={!(game.screen === 'customWords')}
->
+<div class="overlay" class:visible={game.screen === "customWords"} inert={!(game.screen === "customWords")}>
   <div class="card">
     <div class="emoji-hero">📝</div>
     <h2 class="title">Custom words</h2>
@@ -64,7 +60,7 @@
       <input class="cw-input" placeholder="Definition..." bind:value={defInput} />
 
       {#if result}
-        <div class="cw-result" class:ok={result.type === 'ok'} class:err={result.type === 'err'}>
+        <div class="cw-result" class:ok={result.type === "ok"} class:err={result.type === "err"}>
           {result.text}
         </div>
       {/if}
@@ -81,7 +77,7 @@
           {#each customWords as cw, i (cw.w)}
             <div class="cw-item">
               <span class="cw-word">{cw.w}</span>
-              <span class="cw-def">{cw.d.substring(0, 40)}{cw.d.length > 40 ? '...' : ''}</span>
+              <span class="cw-def">{cw.d.substring(0, 40)}{cw.d.length > 40 ? "..." : ""}</span>
               <span class="cw-lvl">Lvl {cw.l}</span>
               <button class="cw-remove" onclick={() => removeWord(i)}>✕</button>
             </div>
@@ -136,13 +132,13 @@
     margin-bottom: 8px;
   }
   .title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 28px;
     color: var(--cyan);
     margin-bottom: 6px;
   }
   .message {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     opacity: 0.7;
     margin-bottom: 16px;
@@ -156,7 +152,7 @@
   .cw-input {
     width: 100%;
     padding: 9px 14px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 15px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);
@@ -195,7 +191,7 @@
 
   .section-label {
     display: block;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
@@ -233,7 +229,7 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 8px;
     margin-bottom: 4px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
   }
   .cw-word {

@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { game } from '../stores/game.svelte';
-  import { training } from '../stores/training.svelte';
+  import { game } from "../stores/game.svelte";
+  import { training } from "../stores/training.svelte";
 </script>
 
 <div
   class="overlay"
-  class:visible={game.screen === 'landing' && training.screen === 'inactive'}
-  inert={!(game.screen === 'landing' && training.screen === 'inactive')}
+  class:visible={game.screen === "landing" && training.screen === "inactive"}
+  inert={!(game.screen === "landing" && training.screen === "inactive")}
 >
   <div class="card">
     <div class="emoji-hero">🌠</div>
@@ -69,7 +69,7 @@
     margin-bottom: 10px;
   }
   .title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 40px;
     margin-bottom: 6px;
     background: linear-gradient(135deg, var(--gold), var(--pink), var(--cyan));
@@ -78,7 +78,7 @@
     background-clip: text;
   }
   .subtitle {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     opacity: 0.78;
     margin-bottom: 28px;
@@ -125,7 +125,7 @@
     flex-shrink: 0;
   }
   .choice-label {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 22px;
     display: block;
   }
@@ -136,7 +136,7 @@
     color: var(--cyan);
   }
   .choice-desc {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     opacity: 0.78;
     display: block;

@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { game } from '../stores/game.svelte';
-  import GradeDisplay from './GradeDisplay.svelte';
+  import { game } from "../stores/game.svelte";
+  import GradeDisplay from "./GradeDisplay.svelte";
 
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter' && game.screen === 'win') game.restart();
+    if (e.key === "Enter" && game.screen === "win") game.restart();
   }
   $effect(() => {
-    if (game.screen === 'win') {
-      document.addEventListener('keydown', handleKeydown);
-      return () => document.removeEventListener('keydown', handleKeydown);
+    if (game.screen === "win") {
+      document.addEventListener("keydown", handleKeydown);
+      return () => document.removeEventListener("keydown", handleKeydown);
     }
   });
 </script>
 
-<div class="overlay" class:visible={game.screen === 'win'} inert={!(game.screen === 'win')}>
+<div class="overlay" class:visible={game.screen === "win"} inert={!(game.screen === "win")}>
   {#if game.winData}
     <div class="card wide">
       <div class="emoji-hero">🎉</div>
@@ -114,7 +114,7 @@
     margin-bottom: 8px;
   }
   .title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 34px;
     margin-bottom: 6px;
   }
@@ -125,7 +125,7 @@
     background-clip: text;
   }
   .message {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     opacity: 0.7;
     margin-bottom: 16px;
@@ -166,7 +166,7 @@
     flex: 1;
   }
   .we-word {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: var(--green);
@@ -178,7 +178,7 @@
     line-height: 1.4;
   }
   .we-pts {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     color: var(--gold);
     opacity: 0.7;
@@ -200,7 +200,7 @@
     text-align: center;
   }
   .stat-value {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 22px;
     font-weight: 700;
     color: var(--cyan);

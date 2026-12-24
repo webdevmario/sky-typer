@@ -112,7 +112,7 @@ export interface TrainingPersistence {
   badges: string[];
   streak: StreakData;
   settings: {
-    keyboardMode: 'always' | 'hidden';
+    keyboardMode: "always" | "hidden";
   };
 }
 

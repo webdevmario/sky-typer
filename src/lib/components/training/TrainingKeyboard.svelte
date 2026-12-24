@@ -1,31 +1,31 @@
 <script lang="ts">
-  import { KEYBOARD_ROWS, FINGER_MAP, FINGER_COLORS } from '../../data/training-lessons';
+  import { KEYBOARD_ROWS, FINGER_MAP, FINGER_COLORS } from "../../data/training-lessons";
 
   let {
-    nextKey = '',
-    pressedKey = '',
+    nextKey = "",
+    pressedKey = "",
     pressCorrect = true,
-    mode = 'always' as 'always' | 'hidden',
+    mode = "always" as "always" | "hidden",
   } = $props();
 
-  const HOME_KEYS = new Set(['f', 'j']);
+  const HOME_KEYS = new Set(["f", "j"]);
 
   function fingerColor(key: string): string {
     const finger = FINGER_MAP[key.toLowerCase()];
-    return finger ? FINGER_COLORS[finger] || '#555' : '#555';
+    return finger ? FINGER_COLORS[finger] || "#555" : "#555";
   }
 
   function keyClass(key: string): string {
-    const classes: string[] = ['key'];
-    if (key === nextKey) classes.push('next');
-    if (key === pressedKey && pressCorrect) classes.push('correct-flash');
-    if (key === pressedKey && !pressCorrect) classes.push('error-flash');
-    if (HOME_KEYS.has(key)) classes.push('home-key');
-    return classes.join(' ');
+    const classes: string[] = ["key"];
+    if (key === nextKey) classes.push("next");
+    if (key === pressedKey && pressCorrect) classes.push("correct-flash");
+    if (key === pressedKey && !pressCorrect) classes.push("error-flash");
+    if (HOME_KEYS.has(key)) classes.push("home-key");
+    return classes.join(" ");
   }
 </script>
 
-{#if mode !== 'hidden'}
+{#if mode !== "hidden"}
   <div class="keyboard">
     {#each KEYBOARD_ROWS as row, rowIdx (rowIdx)}
       <div class="kb-row" class:row-middle={rowIdx === 1} class:row-bottom={rowIdx === 2}>
@@ -42,9 +42,9 @@
     <div class="kb-row">
       <div
         class="key space-key"
-        class:next={nextKey === ' '}
-        class:correct-flash={pressedKey === ' ' && pressCorrect}
-        class:error-flash={pressedKey === ' ' && !pressCorrect}
+        class:next={nextKey === " "}
+        class:correct-flash={pressedKey === " " && pressCorrect}
+        class:error-flash={pressedKey === " " && !pressCorrect}
         style="--finger-color: {FINGER_COLORS['thumb']}"
       >
         <span class="key-label">space</span>
@@ -97,7 +97,7 @@
   }
 
   .key-label {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 16px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.7);

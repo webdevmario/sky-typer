@@ -1,4 +1,4 @@
-import type { Grade, HighScore, CustomWord } from '../types';
+import type { Grade, HighScore, CustomWord } from "../types";
 
 /** Fisher-Yates shuffle (in-place). */
 export function shuffle<T>(arr: T[]): T[] {
@@ -46,17 +46,17 @@ interface GradeDef {
 const GRADES: GradeDef[] = [
   {
     min: 95,
-    letter: 'A+',
-    cls: 'grade-ap',
-    msg: 'Absolutely perfect! 🌟',
-    emoji: '🤩',
+    letter: "A+",
+    cls: "grade-ap",
+    msg: "Absolutely perfect! 🌟",
+    emoji: "🤩",
     requiresPerfect: true,
   },
-  { min: 88, letter: 'A', cls: 'grade-a', msg: 'Outstanding work!', emoji: '🎯' },
-  { min: 78, letter: 'A-', cls: 'grade-am', msg: 'Excellent job!', emoji: '💪' },
-  { min: 65, letter: 'B+', cls: 'grade-bp', msg: 'Really great effort!', emoji: '👏' },
-  { min: 50, letter: 'B', cls: 'grade-b', msg: 'Good job, keep going!', emoji: '👍' },
-  { min: 0, letter: 'C', cls: 'grade-c', msg: 'Nice try, practice more!', emoji: '💡' },
+  { min: 88, letter: "A", cls: "grade-a", msg: "Outstanding work!", emoji: "🎯" },
+  { min: 78, letter: "A-", cls: "grade-am", msg: "Excellent job!", emoji: "💪" },
+  { min: 65, letter: "B+", cls: "grade-bp", msg: "Really great effort!", emoji: "👏" },
+  { min: 50, letter: "B", cls: "grade-b", msg: "Good job, keep going!", emoji: "👍" },
+  { min: 0, letter: "C", cls: "grade-c", msg: "Nice try, practice more!", emoji: "💡" },
 ];
 
 export function calcGrade(
@@ -90,10 +90,10 @@ export function calcGrade(
 }
 
 const GRADE_TO_NUM: Record<string, number> = {
-  'A+': 100,
+  "A+": 100,
   A: 92,
-  'A-': 82,
-  'B+': 72,
+  "A-": 82,
+  "B+": 72,
   B: 58,
   C: 40,
 };
@@ -129,7 +129,7 @@ let actx: AudioContext | null = null;
 
 function ensureAudio(): void {
   if (!actx) actx = new AudioContext();
-  if (actx.state === 'suspended') actx.resume();
+  if (actx.state === "suspended") actx.resume();
 }
 
 function tone(freq: number, time: number, type: OscillatorType, vol: number, dur: number): void {
@@ -148,43 +148,39 @@ function tone(freq: number, time: number, type: OscillatorType, vol: number, dur
 
 export function sndType(): void {
   ensureAudio();
-  tone(500 + Math.random() * 500, actx!.currentTime, 'sine', 0.07, 0.08);
+  tone(500 + Math.random() * 500, actx!.currentTime, "sine", 0.07, 0.08);
 }
 export function sndWord(): void {
   ensureAudio();
-  [523, 659, 784, 1047].forEach((f, i) => tone(f, actx!.currentTime + i * 0.07, 'sine', 0.1, 0.25));
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, actx!.currentTime + i * 0.07, "sine", 0.1, 0.25));
 }
 export function sndMiss(): void {
   ensureAudio();
-  tone(200, actx!.currentTime, 'sawtooth', 0.06, 0.3);
+  tone(200, actx!.currentTime, "sawtooth", 0.06, 0.3);
 }
 export function sndErr(): void {
   ensureAudio();
-  tone(150, actx!.currentTime, 'square', 0.08, 0.12);
-  tone(120, actx!.currentTime + 0.06, 'square', 0.06, 0.12);
+  tone(150, actx!.currentTime, "square", 0.08, 0.12);
+  tone(120, actx!.currentTime + 0.06, "square", 0.06, 0.12);
 }
 export function sndGameOver(): void {
   ensureAudio();
-  [400, 350, 300, 200].forEach((f, i) =>
-    tone(f, actx!.currentTime + i * 0.15, 'sawtooth', 0.07, 0.3),
-  );
+  [400, 350, 300, 200].forEach((f, i) => tone(f, actx!.currentTime + i * 0.15, "sawtooth", 0.07, 0.3));
 }
 export function sndLevelUp(): void {
   ensureAudio();
-  [523, 659, 784, 1047, 1319].forEach((f, i) =>
-    tone(f, actx!.currentTime + i * 0.09, 'sine', 0.1, 0.35),
-  );
+  [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, actx!.currentTime + i * 0.09, "sine", 0.1, 0.35));
 }
 
 // ── Local Storage ────────────────────────────────────
 
-const HS_KEY = 'skytyper_hs';
-const CW_KEY = 'skytyper_cw';
+const HS_KEY = "skytyper_hs";
+const CW_KEY = "skytyper_cw";
 
 // Saved data can be missing, corrupt or from an older version: keep only well-formed entries.
 function readList(key: string): unknown[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) || "[]");
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
@@ -194,25 +190,25 @@ function readList(key: string): unknown[] {
 function isHighScore(x: unknown): x is HighScore {
   const h = x as HighScore;
   return (
-    typeof h === 'object' &&
+    typeof h === "object" &&
     h !== null &&
-    typeof h.n === 'string' &&
-    typeof h.s === 'number' &&
+    typeof h.n === "string" &&
+    typeof h.s === "number" &&
     Number.isFinite(h.s) &&
-    typeof h.t === 'string' &&
-    typeof h.d === 'number'
+    typeof h.t === "string" &&
+    typeof h.d === "number"
   );
 }
 
 function isCustomWord(x: unknown): x is CustomWord {
   const c = x as CustomWord;
   return (
-    typeof c === 'object' &&
+    typeof c === "object" &&
     c !== null &&
-    typeof c.w === 'string' &&
+    typeof c.w === "string" &&
     c.w.length > 0 &&
-    typeof c.d === 'string' &&
-    typeof c.l === 'number'
+    typeof c.d === "string" &&
+    typeof c.l === "number"
   );
 }
 
@@ -256,8 +252,8 @@ export function saveCustomWords(list: CustomWord[]): void {
 // Local calendar day as YYYY-MM-DD. (toISOString would give the UTC day, which breaks
 // practice streaks in the evening for anyone west of UTC.)
 function localDayStr(d: Date): string {
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 

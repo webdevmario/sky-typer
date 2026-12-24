@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { game } from '../stores/game.svelte';
+  import { game } from "../stores/game.svelte";
 
   let timeStr = $derived(() => {
     const m = Math.floor(game.timeLeft / 60);
     const s = game.timeLeft % 60;
-    return `${m}:${s.toString().padStart(2, '0')}`;
+    return `${m}:${s.toString().padStart(2, "0")}`;
   });
   let isDanger = $derived(game.timeLeft <= 10 && game.timeLeft > 0);
 </script>
 
-{#if game.screen === 'game' || game.screen === 'levelTransition'}
+{#if game.screen === "game" || game.screen === "levelTransition"}
   <header class="hud">
     <div class="hud-block">
       <div class="hud-label">Score</div>
@@ -30,7 +30,7 @@
       </div>
       <div class="hud-stat">
         <div class="hud-label">Level</div>
-        <div class="hud-value level">{game.level || '-'}</div>
+        <div class="hud-value level">{game.level || "-"}</div>
       </div>
       <div class="hud-stat">
         <div class="hud-label">Time</div>
@@ -71,7 +71,7 @@
     opacity: 0.88;
   }
   .hud-value {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 19px;
     font-weight: 700;
   }
@@ -102,7 +102,7 @@
     font-size: 14px;
   }
   .lives-count {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     opacity: 0.8;
@@ -112,7 +112,7 @@
     text-align: center;
   }
   .hud-title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 20px;
     background: linear-gradient(135deg, var(--gold), var(--pink), var(--cyan));
     -webkit-background-clip: text;
@@ -120,7 +120,7 @@
     background-clip: text;
   }
   .hud-player {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: var(--gold);
@@ -143,7 +143,7 @@
     right: 12px;
     z-index: 110;
     padding: 6px 14px;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);

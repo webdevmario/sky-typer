@@ -1,46 +1,42 @@
 <script lang="ts">
-  import { training } from '../../stores/training.svelte';
-  import { getWpmLabel, BADGES } from '../../data/training-config';
+  import { training } from "../../stores/training.svelte";
+  import { getWpmLabel, BADGES } from "../../data/training-config";
 
   let wpmInfo = $derived(training.completeData ? getWpmLabel(training.completeData.wpm) : null);
 
   function starStr(count: number): string {
-    return '★'.repeat(count) + '☆'.repeat(3 - count);
+    return "★".repeat(count) + "☆".repeat(3 - count);
   }
 
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter' && training.screen === 'complete') {
+    if (e.key === "Enter" && training.screen === "complete") {
       training.nextLesson();
     }
   }
 
   $effect(() => {
-    if (training.screen === 'complete') {
-      document.addEventListener('keydown', handleKeydown);
-      return () => document.removeEventListener('keydown', handleKeydown);
+    if (training.screen === "complete") {
+      document.addEventListener("keydown", handleKeydown);
+      return () => document.removeEventListener("keydown", handleKeydown);
     }
   });
 </script>
 
-<div
-  class="overlay"
-  class:visible={training.screen === 'complete'}
-  inert={!(training.screen === 'complete')}
->
+<div class="overlay" class:visible={training.screen === "complete"} inert={!(training.screen === "complete")}>
   {#if training.completeData}
     {@const data = training.completeData}
     <div class="card">
       <div class="emoji-hero">
-        {data.stars >= 3 ? '🌟' : data.stars >= 2 ? '⭐' : data.stars >= 1 ? '✨' : '💪'}
+        {data.stars >= 3 ? "🌟" : data.stars >= 2 ? "⭐" : data.stars >= 1 ? "✨" : "💪"}
       </div>
       <h2 class="title" class:gold={data.stars >= 2} class:green={data.stars === 1}>
         {data.stars >= 3
-          ? 'PERFECT!'
+          ? "PERFECT!"
           : data.stars >= 2
-            ? 'GREAT JOB!'
+            ? "GREAT JOB!"
             : data.stars >= 1
-              ? 'NICE WORK!'
-              : 'KEEP GOING!'}
+              ? "NICE WORK!"
+              : "KEEP GOING!"}
       </h2>
 
       <div class="stars-display">{starStr(data.stars)}</div>
@@ -98,12 +94,8 @@
 
       <div class="actions">
         <button class="btn btn-primary" onclick={() => training.nextLesson()}> Next lesson </button>
-        <button class="btn btn-ghost btn-sm" onclick={() => training.retryLesson()}>
-          🔄 Retry
-        </button>
-        <button class="btn btn-ghost btn-sm" onclick={() => training.goToTrainingHome()}>
-          🏠 Home
-        </button>
+        <button class="btn btn-ghost btn-sm" onclick={() => training.retryLesson()}> 🔄 Retry </button>
+        <button class="btn btn-ghost btn-sm" onclick={() => training.goToTrainingHome()}> 🏠 Home </button>
       </div>
       <div class="hint">Press ENTER to continue</div>
     </div>
@@ -152,7 +144,7 @@
     margin-bottom: 8px;
   }
   .title {
-    font-family: 'Lilita One', sans-serif;
+    font-family: "Lilita One", sans-serif;
     font-size: 30px;
     margin-bottom: 8px;
     color: var(--cyan);
@@ -181,7 +173,7 @@
     text-align: center;
   }
   .stat-value {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 24px;
     font-weight: 700;
     color: var(--cyan);
@@ -204,7 +196,7 @@
   }
 
   .wpm-label {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     opacity: 0.78;
@@ -217,7 +209,7 @@
     border-radius: 20px;
     background: rgba(0, 229, 255, 0.12);
     border: 1px solid rgba(0, 229, 255, 0.3);
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: var(--cyan);
@@ -246,7 +238,7 @@
     text-align: left;
   }
   .badge-title {
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
     font-weight: 700;
     color: var(--gold);
@@ -275,7 +267,7 @@
     display: flex;
     justify-content: space-between;
     padding: 3px 0;
-    font-family: 'Fredoka', sans-serif;
+    font-family: "Fredoka", sans-serif;
     font-size: 14px;
   }
   .detail-label {
