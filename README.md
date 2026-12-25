@@ -64,7 +64,7 @@ sky-typer/
 ## Tech Stack
 
 - **Svelte 5** — Compiler-based UI framework with runes (`$state`, `$derived`)
-- **Vite 7** — Dev server and bundler
+- **Vite 8** — Dev server and bundler
 - **Web Audio API** — Sound effects (no external audio files)
 - **CSS** — Scoped per-component, global variables in `app.css`
 - **localStorage** — High scores and custom words persistence

@@ -2,7 +2,7 @@
 
 ## Quick Reference
 
-- **Stack**: Svelte 5 (runes) + Vite 7 + TypeScript
+- **Stack**: Svelte 5 (runes) + Vite 8 + TypeScript
 - **No framework**: Plain Svelte, not SvelteKit (single-page game, no routing)
 - **Dev**: `npm run dev` (localhost:5173)
 - **Validate**: `npm run validate` (types, lint, format, tests)
@@ -113,4 +113,5 @@ Each stage has 3-5 lessons with 3 exercises each.
    toggle; a reduced-motion mode (no shake or confetti); keep Start enabled and point at the name box instead of
    disabling it.
 2. (2026-12-24) Code standards: the shared settings, checks on GitHub, tests, and a message when saving fails
-   (branch `claude/standards`). Dependency upgrades come later.
+   (branch `claude/standards`). Dependencies are up to date (2026-12-24), except
+   TypeScript: svelte-check needs 7.1, which was too new.
