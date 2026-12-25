@@ -91,13 +91,17 @@
         <button
           class="toggle-btn"
           class:selected={training.keyboardMode === "always"}
-          onclick={() => training.setKeyboardMode("always")}>Show</button
+          onclick={() => training.setKeyboardMode("always")}
         >
+          Show
+        </button>
         <button
           class="toggle-btn"
           class:selected={training.keyboardMode === "hidden"}
-          onclick={() => training.setKeyboardMode("hidden")}>Hide</button
+          onclick={() => training.setKeyboardMode("hidden")}
         >
+          Hide
+        </button>
       </div>
     </div>
   </div>

@@ -139,18 +139,24 @@
           <button
             class="toggle-btn"
             class:selected={game.difficulty === "easy"}
-            onclick={() => game.setDifficulty("easy")}>🌱 Easy</button
+            onclick={() => game.setDifficulty("easy")}
           >
+            🌱 Easy
+          </button>
           <button
             class="toggle-btn"
             class:selected={game.difficulty === "normal"}
-            onclick={() => game.setDifficulty("normal")}>⚡ Normal</button
+            onclick={() => game.setDifficulty("normal")}
           >
+            ⚡ Normal
+          </button>
           <button
             class="toggle-btn"
             class:selected={game.difficulty === "hard"}
-            onclick={() => game.setDifficulty("hard")}>🔥 Hard</button
+            onclick={() => game.setDifficulty("hard")}
           >
+            🔥 Hard
+          </button>
         </div>
       </div>
 

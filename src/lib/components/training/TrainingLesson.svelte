@@ -83,8 +83,10 @@
             class:correct={training.charResults[i] === "correct"}
             class:error={training.charResults[i] === "error"}
             class:cursor={i === training.cursorPos}
-            class:space={char === " "}>{char === " " ? "\u00A0" : char}</span
+            class:space={char === " "}
           >
+            {char === " " ? "\u00A0" : char}
+          </span>
         {/each}
       </div>
     </div>

@@ -40,9 +40,9 @@
 >
   <div class="obj-icon">{obj.icon}</div>
   <div class="word-label">
-    <span class="typed">{obj.word.substring(0, obj.typed)}</span><span class="remaining"
-      >{obj.word.substring(obj.typed)}</span
-    >
+    <span class="typed">{obj.word.substring(0, obj.typed)}</span><span class="remaining">
+      {obj.word.substring(obj.typed)}
+    </span>
   </div>
 </div>
 
